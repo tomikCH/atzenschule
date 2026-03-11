@@ -23,11 +23,11 @@ body {
 }
 .screen.active { display: flex; }
 
-/* ── LANGUAGE BAR (all games) ─────────────────── */
+/* ── LANGUAGE BAR ─────────────────────────────── */
 .lang-bar {
   display: flex; gap: 6px;
   background: rgba(0,0,0,0.12); padding: 5px; border-radius: 28px;
-  margin-bottom: 14px;
+  margin-bottom: 14px; flex-shrink: 0;
 }
 .lb {
   padding: 8px 16px; border: none; border-radius: 22px;
@@ -39,6 +39,9 @@ body {
 .lb.active { background: white; color: #333; }
 .lb:active { transform: scale(.93); }
 
+/* ── PHONETICS ────────────────────────────────── */
+.ph { font-size: .6em; opacity: .55; font-style: italic; margin-left: 4px; }
+
 /* ── NO-VOICE BANNER ──────────────────────────── */
 #no-uk-banner {
   display: none; position: fixed; bottom: 0; left: 0; right: 0;
@@ -47,9 +50,7 @@ body {
   align-items: center; justify-content: center; gap: 10px;
   font-size: clamp(11px, 2.2vw, 14px); flex-wrap: wrap; text-align: center;
 }
-#no-uk-banner a {
-  color: #0066AA; text-decoration: underline; cursor: pointer;
-}
+#no-uk-banner a { color: #0066AA; text-decoration: underline; cursor: pointer; }
 
 /* ── START SCREEN ─────────────────────────────── */
 #screen-start {
@@ -80,10 +81,10 @@ body {
 /* ── MODE SELECT ──────────────────────────────── */
 #screen-mode { background: linear-gradient(160deg, #A8E6CF 0%, #56C3A0 100%); }
 .mode-title { font-size: clamp(20px,4.5vw,46px); color: white; text-shadow: 3px 3px 0 rgba(0,0,0,.12); margin-bottom: 28px; text-align: center; }
-.mode-grid { display: flex; flex-direction: column; gap: clamp(12px,2vh,20px); width: 100%; max-width: 420px; }
+.mode-grid { display: flex; flex-direction: column; gap: clamp(10px,2vh,18px); width: 100%; max-width: 420px; }
 .mode-btn {
-  border: none; border-radius: 28px; padding: clamp(18px,3vh,28px) 36px;
-  font-size: clamp(20px,3.6vw,38px); font-family: inherit; cursor: pointer;
+  border: none; border-radius: 28px; padding: clamp(16px,2.5vh,24px) 36px;
+  font-size: clamp(18px,3.2vw,34px); font-family: inherit; cursor: pointer;
   box-shadow: 0 8px 0 rgba(0,0,0,.14);
   transition: transform .1s, box-shadow .1s;
   display: flex; align-items: center; justify-content: center; gap: 14px;
@@ -92,6 +93,7 @@ body {
 .mode-btn.numbers { background: #FFD166; color: #5A3800; }
 .mode-btn.abc     { background: #F78FA7; color: #600030; }
 .mode-btn.memory  { background: #B5EAD7; color: #004433; }
+.mode-btn.vocab   { background: #C3B1E1; color: #2D0060; }
 
 /* ── BACK BUTTON ──────────────────────────────── */
 .back-btn {
@@ -139,7 +141,7 @@ body {
   display: flex; align-items: center; justify-content: center; gap: 9px;
   transition: opacity .25s, transform .25s;
 }
-.word-line.dim { opacity: .3; transform: scale(.88); }
+.word-line.dim { opacity: .35; transform: scale(.88); }
 .tap-hint { font-size: clamp(11px,2vw,15px); color: rgba(0,0,0,.28); margin-top: 7px; animation: blink 2.4s ease infinite; }
 @keyframes blink { 0%,100%{opacity:.28} 50%{opacity:.75} }
 
@@ -210,6 +212,50 @@ body {
 .mem-card.matched .mem-back { background: #E0FFE8; box-shadow: 0 3px 10px rgba(0,160,0,.2); }
 .mem-back-emoji { font-size: clamp(24px,6.5vw,36px); }
 .mem-back-label { font-size: clamp(7px,1.6vw,11px); color: #555; margin-top: 2px; font-family: inherit; text-align: center; line-height: 1.3; }
+
+/* ── VOCAB SCREEN ─────────────────────────────── */
+#screen-vocab {
+  background: linear-gradient(160deg, #7B68EE 0%, #4A90D9 100%);
+  justify-content: flex-start; padding: 8px 12px 8px; overflow: hidden;
+}
+.vocab-inner {
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; height: 100%; overflow: hidden;
+}
+.vocab-inner .lang-bar { margin-top: 58px; margin-bottom: 10px; }
+.vocab-subtitle {
+  font-size: clamp(18px,4vw,32px); color: white; font-weight: bold;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.15); text-align: center; margin-bottom: 12px;
+}
+.vocab-scroll { width: 100%; max-width: 500px; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 4px 20px; }
+/* vocab cat grid: 3 columns of emoji+title buttons */
+.vocab-cat-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(8px,2vw,14px); width: 100%;
+}
+.vocab-cat-btn {
+  background: rgba(255,255,255,.88); border: none; border-radius: 20px;
+  padding: clamp(10px,2vh,18px) 8px; font-family: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.14); transition: transform .1s;
+}
+.vocab-cat-btn:active { transform: scale(.94); }
+.vocab-cat-emoji { font-size: clamp(24px,6vw,40px); }
+.vocab-cat-de { font-size: clamp(11px,2.2vw,16px); color: #333; font-weight: bold; text-align: center; }
+.vocab-cat-ua { font-size: clamp(9px,1.8vw,13px); color: #666; text-align: center; }
+/* vocab word grid: 2 columns of word cards */
+.vocab-word-grid {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: clamp(8px,2vw,14px); width: 100%;
+}
+.vocab-word-btn {
+  background: rgba(255,255,255,.92); border: none; border-radius: 18px;
+  padding: clamp(10px,2vh,16px) 10px; font-family: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.14); transition: transform .1s;
+}
+.vocab-word-btn:active { transform: scale(.94); }
+.vocab-word-emoji { font-size: clamp(22px,5.5vw,36px); }
+.vocab-word-de { font-size: clamp(13px,2.8vw,20px); color: #333; font-weight: bold; }
+.vocab-word-ua { font-size: clamp(10px,2.2vw,15px); color: #555; }
 
 /* ── WIN OVERLAY ──────────────────────────────── */
 #win-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); align-items: center; justify-content: center; z-index: 400; }
@@ -366,6 +412,7 @@ body {
     <button class="mode-btn numbers" onclick="startNumbers()">🔢 zahlen / цифри</button>
     <button class="mode-btn abc"     onclick="startABC()">🔤 buchstaben / літери</button>
     <button class="mode-btn memory"  onclick="startMemory()">🧩 memory / пам'ять</button>
+    <button class="mode-btn vocab"   onclick="startVocab()">📚 wortschatz / словник</button>
   </div>
 </div>
 
@@ -384,7 +431,7 @@ body {
     <div id="num-symbol" class="big-symbol num-color">1</div>
     <div id="num-emoji"  class="card-emoji">🐱</div>
     <div class="word-line" id="num-de-line"><span>🇩🇪</span><span id="num-de">eins</span></div>
-    <div class="word-line" id="num-ua-line"><span>🇺🇦</span><span id="num-ua">один</span></div>
+    <div class="word-line" id="num-ua-line"><span>🇺🇦</span><span id="num-ua">один</span><span class="ph" id="num-ph">(odyn)</span></div>
     <div class="tap-hint">👆 tippen zum hören!</div>
   </div>
 
@@ -411,9 +458,13 @@ body {
       <div id="letter-symbol" class="big-symbol letter-color-de">a</div>
       <div id="letter-emoji"  class="card-emoji">🍎</div>
       <!-- DE word row -->
-      <div class="word-line" id="letter-de-row"><span>🇩🇪</span><span id="letter-word-de">apfel</span></div>
-      <!-- UA word row (shown in both/ua mode) -->
-      <div class="word-line" id="letter-ua-row" style="display:none"><span>🇺🇦</span><span id="letter-word-ua">яблуко</span></div>
+      <div class="word-line" id="letter-de-row">
+        <span>🇩🇪</span><span id="letter-word-de">apfel</span>
+      </div>
+      <!-- UA word row -->
+      <div class="word-line" id="letter-ua-row">
+        <span>🇺🇦</span><span id="letter-word-ua">яблуко</span><span class="ph" id="letter-ph-ua">(jabluko)</span>
+      </div>
       <div class="tap-hint">👆 tippen zum hören!</div>
     </div>
 
@@ -442,165 +493,403 @@ body {
 </div>
 
 
+<!-- ═══════════════ VOCAB ═══════════════ -->
+<div id="screen-vocab" class="screen">
+  <button class="back-btn" id="vocab-back-btn" onclick="vocabBack()">◀</button>
+  <div class="vocab-inner">
+    <div class="lang-bar" id="vocab-lang-bar">
+      <button class="lb" id="vlb-de"   onclick="setVocabLang('de')">🇩🇪 deutsch</button>
+      <button class="lb active" id="vlb-both" onclick="setVocabLang('both')">🇩🇪+🇺🇦 beide</button>
+      <button class="lb" id="vlb-ua"   onclick="setVocabLang('ua')">🇺🇦 укр</button>
+    </div>
+    <div class="vocab-subtitle" id="vocab-subtitle">wortschatz / словник</div>
+    <div class="vocab-scroll" id="vocab-scroll">
+      <div class="vocab-cat-grid" id="vocab-cat-grid"></div>
+    </div>
+  </div>
+</div>
+
+
 <script>
 // ═══════════════════════════════════════════════════════
-// DATA
+// DATA – NUMBERS
 // ═══════════════════════════════════════════════════════
-
 const NUMBERS = [
-  { num:1,  de:'eins',   ua:'один',     emoji:'🐱'                           },
-  { num:2,  de:'zwei',   ua:'два',      emoji:'🐱🐱'                         },
-  { num:3,  de:'drei',   ua:'три',      emoji:'🐱🐱🐱'                       },
-  { num:4,  de:'vier',   ua:'чотири',   emoji:'⭐⭐⭐⭐'                      },
-  { num:5,  de:'fünf',   ua:"п'ять",   emoji:'🌟🌟🌟🌟🌟'                    },
-  { num:6,  de:'sechs',  ua:'шість',    emoji:'🎈🎈🎈🎈🎈🎈'                 },
-  { num:7,  de:'sieben', ua:'сім',      emoji:'🍎🍎🍎🍎🍎🍎🍎'              },
-  { num:8,  de:'acht',   ua:'вісім',    emoji:'🌸🌸🌸🌸🌸🌸🌸🌸'           },
-  { num:9,  de:'neun',   ua:"дев'ять", emoji:'🐟🐟🐟🐟🐟🐟🐟🐟🐟'         },
-  { num:10, de:'zehn',   ua:'десять',  emoji:'🍪🍪🍪🍪🍪🍪🍪🍪🍪🍪'      },
+  { num:1,  de:'eins',   ua:'один',    ph:'odyn',     emoji:'🐱',
+    sentDE:'Ich habe eine Katze!',          sentUA:'У мене одна кішка!' },
+  { num:2,  de:'zwei',   ua:'два',     ph:'dwa',      emoji:'🐱🐱',
+    sentDE:'Ich habe zwei Augen!',          sentUA:'У мене два ока!' },
+  { num:3,  de:'drei',   ua:'три',     ph:'try',      emoji:'🐱🐱🐱',
+    sentDE:'Drei Katzen spielen zusammen!', sentUA:'три кота грають разом!' },
+  { num:4,  de:'vier',   ua:'чотири',  ph:'tschotyry', emoji:'⭐⭐⭐⭐',
+    sentDE:'Vier Jahreszeiten gibt es!',    sentUA:'чотири пори року є!' },
+  { num:5,  de:'fünf',   ua:"п'ять",  ph:"pjatj",    emoji:'🌟🌟🌟🌟🌟',
+    sentDE:"Fünf Finger hat eine Hand!",   sentUA:"п'ять пальців на руці!" },
+  { num:6,  de:'sechs',  ua:'шість',   ph:'schist',   emoji:'🎈🎈🎈🎈🎈🎈',
+    sentDE:'Sechs Punkte hat ein Würfel!', sentUA:'шість точок на кубику!' },
+  { num:7,  de:'sieben', ua:'сім',     ph:'sim',      emoji:'🍎🍎🍎🍎🍎🍎🍎',
+    sentDE:'Sieben Farben hat der Regenbogen!', sentUA:'сім кольорів у веселки!' },
+  { num:8,  de:'acht',   ua:'вісім',   ph:'wisim',    emoji:'🌸🌸🌸🌸🌸🌸🌸🌸',
+    sentDE:'Acht Beine hat eine Spinne!',  sentUA:'вісім ніг у павука!' },
+  { num:9,  de:'neun',   ua:"дев'ять",ph:"dewjatj",  emoji:'🐟🐟🐟🐟🐟🐟🐟🐟🐟',
+    sentDE:'Neun Sterne leuchten!',        sentUA:"дев'ять зірочок світяться!" },
+  { num:10, de:'zehn',   ua:'десять',  ph:'desjatj',  emoji:'🍪🍪🍪🍪🍪🍪🍪🍪🍪🍪',
+    sentDE:'Zehn Finger habe ich!',        sentUA:'десять пальців у мене!' },
 ];
 
-// wordAlt = translation in the OTHER language for BEIDE mode
+// ═══════════════════════════════════════════════════════
+// DATA – ALPHA_DE
+// letter, word, wordAlt (UA translation), phAlt (DE phonetics of UA word), emoji, sentDE, sentUA
+// ═══════════════════════════════════════════════════════
 const ALPHA_DE = [
-  { letter:'a', word:'apfel',        wordAlt:'яблуко',       emoji:'🍎' },
-  { letter:'b', word:'ball',         wordAlt:"м'яч",         emoji:'⚽' },
-  { letter:'c', word:'clown',        wordAlt:'клоун',        emoji:'🤡' },
-  { letter:'d', word:'delfin',       wordAlt:'дельфін',      emoji:'🐬' },
-  { letter:'e', word:'elefant',      wordAlt:'слон',         emoji:'🐘' },
-  { letter:'f', word:'fisch',        wordAlt:'риба',         emoji:'🐟' },
-  { letter:'g', word:'giraffe',      wordAlt:'жираф',        emoji:'🦒' },
-  { letter:'h', word:'hund',         wordAlt:'собака',       emoji:'🐕' },
-  { letter:'i', word:'igel',         wordAlt:'їжак',         emoji:'🦔' },
-  { letter:'j', word:'junge',        wordAlt:'хлопчик',      emoji:'👦' },
-  { letter:'k', word:'katze',        wordAlt:'кіт',          emoji:'🐱' },
-  { letter:'l', word:'löwe',         wordAlt:'лев',          emoji:'🦁' },
-  { letter:'m', word:'maus',         wordAlt:'миша',         emoji:'🐭' },
-  { letter:'n', word:'nase',         wordAlt:'ніс',          emoji:'👃' },
-  { letter:'o', word:'orange',       wordAlt:'апельсин',     emoji:'🍊' },
-  { letter:'p', word:'panda',        wordAlt:'панда',        emoji:'🐼' },
-  { letter:'q', word:'qualle',       wordAlt:'медуза',       emoji:'🫧' },
-  { letter:'r', word:'regenbogen',   wordAlt:'веселка',      emoji:'🌈' },
-  { letter:'s', word:'sonne',        wordAlt:'сонце',        emoji:'☀️' },
-  { letter:'t', word:'tiger',        wordAlt:'тигр',         emoji:'🐯' },
-  { letter:'u', word:'uhr',          wordAlt:'годинник',     emoji:'⏰' },
-  { letter:'v', word:'vogel',        wordAlt:'птах',         emoji:'🐦' },
-  { letter:'w', word:'wassermelone', wordAlt:'кавун',        emoji:'🍉' },
-  { letter:'x', word:'xylophon',     wordAlt:'ксилофон',     emoji:'🎵' },
-  { letter:'y', word:'yak',          wordAlt:'як',           emoji:'🐃' },
-  { letter:'z', word:'zebra',        wordAlt:'зебра',        emoji:'🦓' },
-  { letter:'ä', word:'äpfel',        wordAlt:'яблука',       emoji:'🍏' },
-  { letter:'ö', word:'öl',           wordAlt:'олія',         emoji:'🫙' },
-  { letter:'ü', word:'überraschung', wordAlt:'сюрприз',      emoji:'🎁' },
+  { letter:'a', word:'apfel',        wordAlt:'яблуко',      phAlt:'jabluko',        emoji:'🍎',
+    sentDE:'Der Apfel ist rot und lecker!',              sentUA:'яблуко червоне й смачне!' },
+  { letter:'b', word:'ball',         wordAlt:"м'яч",        phAlt:"mjatsch",        emoji:'⚽',
+    sentDE:'Der Ball rollt weit weg!',                   sentUA:"м'яч котиться далеко!" },
+  { letter:'c', word:'clown',        wordAlt:'клоун',       phAlt:'kloun',          emoji:'🤡',
+    sentDE:'Der Clown macht uns lachen!',                sentUA:'клоун смішить нас!' },
+  { letter:'d', word:'delfin',       wordAlt:'дельфін',     phAlt:'deljfin',        emoji:'🐬',
+    sentDE:'Der Delfin springt aus dem Wasser!',         sentUA:'дельфін вистрибує з води!' },
+  { letter:'e', word:'elefant',      wordAlt:'слон',        phAlt:'slon',           emoji:'🐘',
+    sentDE:'Der Elefant ist riesig groß!',               sentUA:'слон дуже-дуже великий!' },
+  { letter:'f', word:'fisch',        wordAlt:'риба',        phAlt:'ryba',           emoji:'🐟',
+    sentDE:'Der Fisch schwimmt im Wasser!',              sentUA:'риба плаває у воді!' },
+  { letter:'g', word:'giraffe',      wordAlt:'жираф',       phAlt:'shyraf',         emoji:'🦒',
+    sentDE:'Die Giraffe hat einen langen Hals!',         sentUA:'жираф має довгу шию!' },
+  { letter:'h', word:'hund',         wordAlt:'собака',      phAlt:'sobaka',         emoji:'🐕',
+    sentDE:'Der Hund wedelt mit dem Schwanz!',           sentUA:'собака виляє хвостиком!' },
+  { letter:'i', word:'igel',         wordAlt:'їжак',        phAlt:'jishak',         emoji:'🦔',
+    sentDE:'Der Igel rollt sich zu einer Kugel!',        sentUA:'їжак згортається у клубочок!' },
+  { letter:'j', word:'junge',        wordAlt:'хлопчик',     phAlt:'chloptysk',      emoji:'👦',
+    sentDE:'Der Junge lacht und spielt!',                sentUA:'хлопчик сміється й грається!' },
+  { letter:'k', word:'katze',        wordAlt:'кіт',         phAlt:'kit',            emoji:'🐱',
+    sentDE:'Die Katze macht miau!',                      sentUA:'кіт каже мяу!' },
+  { letter:'l', word:'löwe',         wordAlt:'лев',         phAlt:'lew',            emoji:'🦁',
+    sentDE:'Der Löwe brüllt ganz laut!',                 sentUA:'лев голосно ричить!' },
+  { letter:'m', word:'maus',         wordAlt:'миша',        phAlt:'myscha',         emoji:'🐭',
+    sentDE:'Die Maus isst Käse!',                        sentUA:'миша їсть сир!' },
+  { letter:'n', word:'nase',         wordAlt:'ніс',         phAlt:'nis',            emoji:'👃',
+    sentDE:'Mit der Nase riecht man Blumen!',            sentUA:'носом нюхають квіточки!' },
+  { letter:'o', word:'orange',       wordAlt:'апельсин',    phAlt:'apeljsyn',       emoji:'🍊',
+    sentDE:'Die Orange ist rund und saftig!',            sentUA:'апельсин круглий і соковитий!' },
+  { letter:'p', word:'panda',        wordAlt:'панда',       phAlt:'panda',          emoji:'🐼',
+    sentDE:'Der Panda isst Bambus!',                     sentUA:'панда їсть бамбук!' },
+  { letter:'q', word:'qualle',       wordAlt:'медуза',      phAlt:'meduza',         emoji:'🫧',
+    sentDE:'Die Qualle schwimmt im Meer!',               sentUA:'медуза плаває у морі!' },
+  { letter:'r', word:'regenbogen',   wordAlt:'веселка',     phAlt:'weselka',        emoji:'🌈',
+    sentDE:'Der Regenbogen leuchtet bunt!',              sentUA:'веселка сяє барвами!' },
+  { letter:'s', word:'sonne',        wordAlt:'сонце',       phAlt:'sonze',          emoji:'☀️',
+    sentDE:'Die Sonne scheint schön warm!',              sentUA:'сонечко гріє тепленько!' },
+  { letter:'t', word:'tiger',        wordAlt:'тигр',        phAlt:'tyhr',           emoji:'🐯',
+    sentDE:'Der Tiger ist stark und mutig!',             sentUA:'тигр сильний і сміливий!' },
+  { letter:'u', word:'uhr',          wordAlt:'годинник',    phAlt:'hodynyk',        emoji:'⏰',
+    sentDE:'Die Uhr tickt tick tack!',                   sentUA:'годинник цокає тік-так!' },
+  { letter:'v', word:'vogel',        wordAlt:'птах',        phAlt:'ptach',          emoji:'🐦',
+    sentDE:'Der Vogel singt ein schönes Lied!',          sentUA:'птах співає гарну пісеньку!' },
+  { letter:'w', word:'wassermelone', wordAlt:'кавун',       phAlt:'kawun',          emoji:'🍉',
+    sentDE:'Die Wassermelone ist süß und saftig!',       sentUA:'кавун солодкий і соковитий!' },
+  { letter:'x', word:'xylophon',     wordAlt:'ксилофон',    phAlt:'ksylofon',       emoji:'🎵',
+    sentDE:'Das Xylophon macht tolle Musik!',            sentUA:'ксилофон грає гарну музику!' },
+  { letter:'y', word:'yak',          wordAlt:'як',          phAlt:'jak',            emoji:'🐃',
+    sentDE:'Der Yak lebt hoch in den Bergen!',           sentUA:'як живе високо в горах!' },
+  { letter:'z', word:'zebra',        wordAlt:'зебра',       phAlt:'sebra',          emoji:'🦓',
+    sentDE:'Das Zebra hat schwarze und weiße Streifen!', sentUA:'зебра має чорно-білі смужки!' },
+  { letter:'ä', word:'äpfel',        wordAlt:'яблука',      phAlt:'jabluka',        emoji:'🍏',
+    sentDE:'Die Äpfel fallen vom Baum!',                 sentUA:'яблука падають з дерева!' },
+  { letter:'ö', word:'öl',           wordAlt:'олія',        phAlt:'olija',          emoji:'🫙',
+    sentDE:'Das Öl glänzt in der Sonne!',                sentUA:'олія блищить на сонці!' },
+  { letter:'ü', word:'überraschung', wordAlt:'сюрприз',     phAlt:'sjurprys',       emoji:'🎁',
+    sentDE:'Was für eine tolle Überraschung!',           sentUA:'який чудовий сюрприз!' },
 ];
 
+// ═══════════════════════════════════════════════════════
+// DATA – ALPHA_UA
+// letter, word, ph (DE phonetics of UA word), wordAlt (DE translation), emoji, sentDE, sentUA
+// ═══════════════════════════════════════════════════════
 const ALPHA_UA = [
-  { letter:'а', word:'апельсин',    wordAlt:'orange',           emoji:'🍊' },
-  { letter:'б', word:'банан',       wordAlt:'banane',           emoji:'🍌' },
-  { letter:'в', word:'вовк',        wordAlt:'wolf',             emoji:'🐺' },
-  { letter:'г', word:'гриб',        wordAlt:'pilz',             emoji:'🍄' },
-  { letter:'ґ', word:'ґудзик',      wordAlt:'knopf',            emoji:'🔘' },
-  { letter:'д', word:'дерево',      wordAlt:'baum',             emoji:'🌳' },
-  { letter:'е', word:'енот',        wordAlt:'waschbär',         emoji:'🦝' },
-  { letter:'є', word:'єдиноріг',    wordAlt:'einhorn',          emoji:'🦄' },
-  { letter:'ж', word:'жираф',       wordAlt:'giraffe',          emoji:'🦒' },
-  { letter:'з', word:'зайчик',      wordAlt:'hase',             emoji:'🐰' },
-  { letter:'и', word:'иволга',      wordAlt:'pirol',            emoji:'🐦' },
-  { letter:'і', word:'іграшка',     wordAlt:'spielzeug',        emoji:'🧸' },
-  { letter:'ї', word:'їжак',        wordAlt:'igel',             emoji:'🦔' },
-  { letter:'й', word:'йогурт',      wordAlt:'joghurt',          emoji:'🥛' },
-  { letter:'к', word:'кіт',         wordAlt:'katze',            emoji:'🐱' },
-  { letter:'л', word:'лисиця',      wordAlt:'fuchs',            emoji:'🦊' },
-  { letter:'м', word:'місяць',      wordAlt:'mond',             emoji:'🌙' },
-  { letter:'н', word:'небо',        wordAlt:'himmel',           emoji:'☁️' },
-  { letter:'о', word:'олень',       wordAlt:'hirsch',           emoji:'🦌' },
-  { letter:'п', word:'пінгвін',     wordAlt:'pinguin',          emoji:'🐧' },
-  { letter:'р', word:'риба',        wordAlt:'fisch',            emoji:'🐟' },
-  { letter:'с', word:'собака',      wordAlt:'hund',             emoji:'🐕' },
-  { letter:'т', word:'тигр',        wordAlt:'tiger',            emoji:'🐯' },
-  { letter:'у', word:'усмішка',     wordAlt:'lächeln',          emoji:'😊' },
-  { letter:'ф', word:'фламінго',    wordAlt:'flamingo',         emoji:'🦩' },
-  { letter:'х', word:'хмара',       wordAlt:'wolke',            emoji:'⛅' },
-  { letter:'ц', word:'цукерка',     wordAlt:'bonbon',           emoji:'🍬' },
-  { letter:'ч', word:'черепаха',    wordAlt:'schildkröte',      emoji:'🐢' },
-  { letter:'ш', word:'шапка',       wordAlt:'mütze',            emoji:'🎩' },
-  { letter:'щ', word:'щука',        wordAlt:'hecht',            emoji:'🐠' },
-  { letter:'ь', word:"м'який знак", wordAlt:'weichheitszeichen',emoji:'✨' },
-  { letter:'ю', word:'юла',         wordAlt:'kreisel',          emoji:'🌀' },
-  { letter:'я', word:'яблуко',      wordAlt:'apfel',            emoji:'🍎' },
+  { letter:'а', word:'апельсин', ph:'apeljsyn',   wordAlt:'orange',           emoji:'🍊',
+    sentDE:'Die Orange ist rund und lecker!',   sentUA:'апельсин смачний і соковитий!' },
+  { letter:'б', word:'банан',    ph:'banan',      wordAlt:'banane',           emoji:'🍌',
+    sentDE:'Die Banane ist gelb und süß!',      sentUA:'банан жовтий і солодкий!' },
+  { letter:'в', word:'вовк',     ph:'wowk',       wordAlt:'wolf',             emoji:'🐺',
+    sentDE:'Der Wolf heult in der Nacht!',      sentUA:'вовк виє вночі!' },
+  { letter:'г', word:'гриб',     ph:'hryb',       wordAlt:'pilz',             emoji:'🍄',
+    sentDE:'Der Pilz wächst im Wald!',          sentUA:'гриб росте в лісі!' },
+  { letter:'ґ', word:'ґудзик',   ph:'hudsyk',     wordAlt:'knopf',            emoji:'🔘',
+    sentDE:'Der Knopf ist an der Jacke!',       sentUA:'ґудзик на куртці!' },
+  { letter:'д', word:'дерево',   ph:'derewo',     wordAlt:'baum',             emoji:'🌳',
+    sentDE:'Der Baum hat viele Blätter!',       sentUA:'дерево має багато листя!' },
+  { letter:'е', word:'енот',     ph:'enot',       wordAlt:'waschbär',         emoji:'🦝',
+    sentDE:'Der Waschbär hat Streifen!',        sentUA:'єнот має смужки!' },
+  { letter:'є', word:'єдиноріг', ph:'jedynorih',  wordAlt:'einhorn',          emoji:'🦄',
+    sentDE:'Das Einhorn ist magisch!',          sentUA:'єдиноріг чарівний!' },
+  { letter:'ж', word:'жираф',    ph:'shyraf',     wordAlt:'giraffe',          emoji:'🦒',
+    sentDE:'Die Giraffe ist sehr groß!',        sentUA:'жираф дуже великий!' },
+  { letter:'з', word:'зайчик',   ph:'sajtschyk',  wordAlt:'hase',             emoji:'🐰',
+    sentDE:'Der Hase springt weit!',            sentUA:'зайчик стрибає далеко!' },
+  { letter:'и', word:'иволга',   ph:'ywolha',     wordAlt:'pirol',            emoji:'🐦',
+    sentDE:'Der Pirol singt schön!',            sentUA:'иволга гарно співає!' },
+  { letter:'і', word:'іграшка',  ph:'ihrraschka', wordAlt:'spielzeug',        emoji:'🧸',
+    sentDE:'Das Spielzeug macht Freude!',       sentUA:'іграшка приносить радість!' },
+  { letter:'ї', word:'їжак',     ph:'jishak',     wordAlt:'igel',             emoji:'🦔',
+    sentDE:'Der Igel hat viele Stacheln!',      sentUA:'їжак має багато колючок!' },
+  { letter:'й', word:'йогурт',   ph:'johurt',     wordAlt:'joghurt',          emoji:'🥛',
+    sentDE:'Der Joghurt schmeckt lecker!',      sentUA:'йогурт дуже смачний!' },
+  { letter:'к', word:'кіт',      ph:'kit',        wordAlt:'katze',            emoji:'🐱',
+    sentDE:'Die Katze schläft in der Sonne!',   sentUA:'кіт спить на сонечку!' },
+  { letter:'л', word:'лисиця',   ph:'lysyzja',    wordAlt:'fuchs',            emoji:'🦊',
+    sentDE:'Der Fuchs ist schlau!',             sentUA:'лисиця хитра!' },
+  { letter:'м', word:'місяць',   ph:'misjaz',     wordAlt:'mond',             emoji:'🌙',
+    sentDE:'Der Mond leuchtet hell!',           sentUA:'місяць яскраво світить!' },
+  { letter:'н', word:'небо',     ph:'nebo',       wordAlt:'himmel',           emoji:'☁️',
+    sentDE:'Der Himmel ist blau!',              sentUA:'небо блакитне!' },
+  { letter:'о', word:'олень',    ph:'olenj',      wordAlt:'hirsch',           emoji:'🦌',
+    sentDE:'Der Hirsch hat ein Geweih!',        sentUA:'олень має роги!' },
+  { letter:'п', word:'пінгвін',  ph:'pinhwin',    wordAlt:'pinguin',          emoji:'🐧',
+    sentDE:'Der Pinguin watschelt lustig!',     sentUA:'пінгвін смішно ходить!' },
+  { letter:'р', word:'риба',     ph:'ryba',       wordAlt:'fisch',            emoji:'🐟',
+    sentDE:'Der Fisch schwimmt schnell!',       sentUA:'риба швидко плаває!' },
+  { letter:'с', word:'собака',   ph:'sobaka',     wordAlt:'hund',             emoji:'🐕',
+    sentDE:'Der Hund ist treu und lieb!',       sentUA:'собака вірна й добра!' },
+  { letter:'т', word:'тигр',     ph:'tyhr',       wordAlt:'tiger',            emoji:'🐯',
+    sentDE:'Der Tiger hat Streifen!',           sentUA:'тигр має смужки!' },
+  { letter:'у', word:'усмішка',  ph:'usmischka',  wordAlt:'lächeln',          emoji:'😊',
+    sentDE:'Ein Lächeln macht glücklich!',      sentUA:'усмішка приносить радість!' },
+  { letter:'ф', word:'фламінго', ph:'flaminho',   wordAlt:'flamingo',         emoji:'🦩',
+    sentDE:'Der Flamingo steht auf einem Bein!',sentUA:'фламінго стоїть на одній нозі!' },
+  { letter:'х', word:'хмара',    ph:'chmara',     wordAlt:'wolke',            emoji:'⛅',
+    sentDE:'Die Wolke schwimmt am Himmel!',     sentUA:'хмара пливе у небі!' },
+  { letter:'ц', word:'цукерка',  ph:'tsukerka',   wordAlt:'bonbon',           emoji:'🍬',
+    sentDE:'Das Bonbon ist süß!',               sentUA:'цукерка солодка!' },
+  { letter:'ч', word:'черепаха', ph:'tscherepаcha',wordAlt:'schildkröte',     emoji:'🐢',
+    sentDE:'Die Schildkröte geht langsam!',     sentUA:'черепаха ходить повільно!' },
+  { letter:'ш', word:'шапка',    ph:'schapka',    wordAlt:'mütze',            emoji:'🎩',
+    sentDE:'Die Mütze hält warm!',              sentUA:'шапка зігріває!' },
+  { letter:'щ', word:'щука',     ph:'schtschuka', wordAlt:'hecht',            emoji:'🐠',
+    sentDE:'Der Hecht schwimmt im Fluss!',      sentUA:'щука плаває в річці!' },
+  { letter:'ь', word:"м'який знак", ph:'mjаkyj znak', wordAlt:'weichheitszeichen', emoji:'✨',
+    sentDE:'Das Weichheitszeichen macht den Laut weich.', sentUA:"м'який знак пом'якшує звук." },
+  { letter:'ю', word:'юла',      ph:'jula',       wordAlt:'kreisel',          emoji:'🌀',
+    sentDE:'Der Kreisel dreht sich schnell!',   sentUA:'юла крутиться швидко!' },
+  { letter:'я', word:'яблуко',   ph:'jabluko',    wordAlt:'apfel',            emoji:'🍎',
+    sentDE:'Der Apfel ist rot und lecker!',     sentUA:'яблуко червоне й смачне!' },
 ];
 
+// ═══════════════════════════════════════════════════════
+// DATA – MEMORY POOL
+// id, emoji, labelUA, ph, labelDE
+// ═══════════════════════════════════════════════════════
 const MEMORY_POOL = [
-  { id:'cat',    emoji:'🐱', labelUA:'кіт',     labelDE:'Katze'  },
-  { id:'dog',    emoji:'🐶', labelUA:'пес',     labelDE:'Hund'   },
-  { id:'fish',   emoji:'🐟', labelUA:'риба',    labelDE:'Fisch'  },
-  { id:'rabbit', emoji:'🐰', labelUA:'зайчик',  labelDE:'Hase'   },
-  { id:'fox',    emoji:'🦊', labelUA:'лисиця',  labelDE:'Fuchs'  },
-  { id:'bear',   emoji:'🐻', labelUA:'ведмідь', labelDE:'Bär'    },
-  { id:'panda',  emoji:'🐼', labelUA:'панда',   labelDE:'Panda'  },
-  { id:'frog',   emoji:'🐸', labelUA:'жаба',    labelDE:'Frosch' },
+  { id:'cat',    emoji:'🐱', labelUA:'кіт',     ph:'kit',        labelDE:'Katze'  },
+  { id:'dog',    emoji:'🐶', labelUA:'пес',     ph:'pes',        labelDE:'Hund'   },
+  { id:'fish',   emoji:'🐟', labelUA:'риба',    ph:'ryba',       labelDE:'Fisch'  },
+  { id:'rabbit', emoji:'🐰', labelUA:'зайчик',  ph:'sajtschyk',  labelDE:'Hase'   },
+  { id:'fox',    emoji:'🦊', labelUA:'лисиця',  ph:'lysyzja',    labelDE:'Fuchs'  },
+  { id:'bear',   emoji:'🐻', labelUA:'ведмідь', ph:'wedmidj',    labelDE:'Bär'    },
+  { id:'panda',  emoji:'🐼', labelUA:'панда',   ph:'panda',      labelDE:'Panda'  },
+  { id:'frog',   emoji:'🐸', labelUA:'жаба',    ph:'shaba',      labelDE:'Frosch' },
+];
+
+// ═══════════════════════════════════════════════════════
+// DATA – VOCAB CATEGORIES
+// ═══════════════════════════════════════════════════════
+const VOCAB_CATS = [
+  { id:'menschen', emoji:'👨‍👩‍👧', de:'Menschen', ua:'люди', ph:'ljudy',
+    words:[
+      { de:'mama',   ua:'мама',     ph:'mama',    emoji:'👩', sentDE:'Mama ist die Beste!',              sentUA:'мама найкраща!' },
+      { de:'papa',   ua:'тато',     ph:'tato',    emoji:'👨', sentDE:'Papa ist so stark!',               sentUA:'тато такий сильний!' },
+      { de:'baby',   ua:'немовля',  ph:'nemowlja',emoji:'👶', sentDE:'Das Baby ist so süß!',             sentUA:'немовля таке миле!' },
+      { de:'oma',    ua:'бабуся',   ph:'babusja', emoji:'👵', sentDE:'Oma backt leckere Kekse!',         sentUA:'бабуся пече смачне печиво!' },
+      { de:'opa',    ua:'дідусь',   ph:'didusj',  emoji:'👴', sentDE:'Opa liest mir Geschichten vor!',   sentUA:'дідусь читає мені казки!' },
+      { de:'kind',   ua:'дитина',   ph:'dytyna',  emoji:'🧒', sentDE:'Das Kind spielt gerne!',           sentUA:'дитина любить гратися!' },
+      { de:'freund', ua:'друг',     ph:'druh',    emoji:'🤝', sentDE:'Ein guter Freund ist Gold wert!',  sentUA:'добрий друг — це скарб!' },
+    ]
+  },
+  { id:'koerper', emoji:'🫀', de:'Körper', ua:'тіло', ph:'tilo',
+    words:[
+      { de:'bauch',  ua:'животик',  ph:'shywotyk',emoji:'🫃', sentDE:'Mein Bauch ist voll!',             sentUA:'мій животик повний!' },
+      { de:'kopf',   ua:'голова',   ph:'holowa',  emoji:'🗣️', sentDE:'Mit dem Kopf denkt man!',          sentUA:'головою думають!' },
+      { de:'hand',   ua:'рука',     ph:'ruka',    emoji:'🤚', sentDE:'Mit der Hand winke ich!',          sentUA:'рукою я махаю!' },
+      { de:'fuß',    ua:'нога',     ph:'noha',    emoji:'🦶', sentDE:'Mit dem Fuß trete ich!',           sentUA:'ногою я тупочу!' },
+      { de:'nase',   ua:'ніс',      ph:'nis',     emoji:'👃', sentDE:'Die Nase riecht Blumen!',          sentUA:'носик нюхає квіточки!' },
+      { de:'mund',   ua:'рот',      ph:'rot',     emoji:'👄', sentDE:'Mit dem Mund singen wir!',         sentUA:'ротиком ми співаємо!' },
+      { de:'auge',   ua:'очко',     ph:'otschko', emoji:'👁️', sentDE:'Mit dem Auge sehe ich alles!',    sentUA:'очком я все бачу!' },
+      { de:'ohr',    ua:'вухо',     ph:'wucho',   emoji:'👂', sentDE:'Das Ohr hört schöne Musik!',       sentUA:'вушко чує гарну музику!' },
+      { de:'knie',   ua:'коліно',   ph:'kolino',  emoji:'🦵', sentDE:'Das Knie beugt sich!',             sentUA:'коліно згинається!' },
+      { de:'zahn',   ua:'зуб',      ph:'sub',     emoji:'🦷', sentDE:'Den Zahn putzen wir jeden Tag!',   sentUA:'зуб чистимо щодня!' },
+    ]
+  },
+  { id:'essen', emoji:'🍽️', de:'Essen', ua:'їжа', ph:'jizha',
+    words:[
+      { de:'wasser',  ua:'вода',    ph:'woda',      emoji:'💧', sentDE:'Wasser ist lecker und wichtig!',   sentUA:'вода смачна і важлива!' },
+      { de:'milch',   ua:'молоко',  ph:'moloko',    emoji:'🥛', sentDE:'Milch macht Knochen stark!',       sentUA:'молоко робить кісточки міцними!' },
+      { de:'brot',    ua:'хліб',    ph:'chlib',     emoji:'🍞', sentDE:'Das Brot ist frisch und warm!',    sentUA:'хліб свіжий і теплий!' },
+      { de:'apfel',   ua:'яблуко',  ph:'jabluko',   emoji:'🍎', sentDE:'Der Apfel ist knackig und süß!',   sentUA:'яблуко хрустке й солодке!' },
+      { de:'banane',  ua:'банан',   ph:'banan',     emoji:'🍌', sentDE:'Die Banane ist gelb und weich!',   sentUA:'банан жовтий і м\'який!' },
+      { de:'ei',      ua:'яйце',    ph:'jajtse',    emoji:'🥚', sentDE:'Das Ei ist rund und lecker!',      sentUA:'яйце кругленьке і смачне!' },
+      { de:'suppe',   ua:'суп',     ph:'sup',       emoji:'🍲', sentDE:'Die Suppe ist heiß und lecker!',   sentUA:'суп гарячий і смачний!' },
+      { de:'heiß',    ua:'гаряче',  ph:'harjatsche',emoji:'🔥', sentDE:'Vorsicht, das ist heiß!',          sentUA:'обережно, це гаряче!' },
+      { de:'lecker',  ua:'смачно',  ph:'smachno',   emoji:'😋', sentDE:'Das schmeckt wirklich lecker!',    sentUA:'це дуже смачно!' },
+      { de:'fertig',  ua:'готово',  ph:'hotowo',    emoji:'✅', sentDE:'Super, alles ist fertig!',         sentUA:'чудово, все готово!' },
+      { de:'mehr',    ua:'ще',      ph:'schtsche',  emoji:'➕', sentDE:'Darf ich noch mehr haben?',        sentUA:'можна мені ще?' },
+    ]
+  },
+  { id:'dinge', emoji:'🧸', de:'Alltagsdinge', ua:'речі', ph:'retschі',
+    words:[
+      { de:'ball',   ua:"м'яч",    ph:'mjatsch',   emoji:'⚽', sentDE:'Der Ball ist rund und macht Spaß!', sentUA:"м'яч круглий і веселий!" },
+      { de:'buch',   ua:'книжка',  ph:'knyshka',   emoji:'📚', sentDE:'Das Buch ist voller Geschichten!',  sentUA:'книжка повна казок!' },
+      { de:'auto',   ua:'машина',  ph:'maschyna',  emoji:'🚗', sentDE:'Das Auto fährt ganz schnell!',      sentUA:'машина їде дуже швидко!' },
+      { de:'puppe',  ua:'лялька',  ph:'ljaljka',   emoji:'🪆', sentDE:'Die Puppe ist so hübsch!',          sentUA:'лялька така гарна!' },
+      { de:'schuh',  ua:'черевик', ph:'tscherewyk',emoji:'👟', sentDE:'Der Schuh passt genau!',            sentUA:'черевик підходить ідеально!' },
+      { de:'jacke',  ua:'куртка',  ph:'kurtka',    emoji:'🧥', sentDE:'Die Jacke hält schön warm!',        sentUA:'куртка добре гріє!' },
+      { de:'bett',   ua:'ліжко',   ph:'lishko',    emoji:'🛏️', sentDE:'Im Bett schläft man gut!',         sentUA:'у ліжку добре спиться!' },
+      { de:'löffel', ua:'ложка',   ph:'loshka',    emoji:'🥄', sentDE:'Mit dem Löffel essen wir Suppe!',   sentUA:'ложкою їмо суп!' },
+      { de:'tasse',  ua:'чашка',   ph:'tschaschka',emoji:'☕', sentDE:'In der Tasse ist warme Milch!',     sentUA:'у чашці тепле молоко!' },
+    ]
+  },
+  { id:'tiere', emoji:'🐾', de:'Tiere', ua:'тварини', ph:'twaryny',
+    words:[
+      { de:'hund',   ua:'собака',  ph:'sobaka',    emoji:'🐕', sentDE:'Der Hund ist so treu!',             sentUA:'собака така вірна!' },
+      { de:'katze',  ua:'кіт',     ph:'kit',       emoji:'🐱', sentDE:'Die Katze schläft auf dem Sofa!',   sentUA:'кіт спить на дивані!' },
+      { de:'vogel',  ua:'птах',    ph:'ptach',     emoji:'🐦', sentDE:'Der Vogel fliegt im Himmel!',       sentUA:'птах летить у небі!' },
+      { de:'fisch',  ua:'риба',    ph:'ryba',      emoji:'🐟', sentDE:'Der Fisch schwimmt im Wasser!',     sentUA:'риба плаває у воді!' },
+      { de:'pferd',  ua:'кінь',    ph:'kinj',      emoji:'🐴', sentDE:'Das Pferd galoppiert schnell!',     sentUA:'кінь швидко скаче!' },
+      { de:'bär',    ua:'ведмідь', ph:'wedmidj',   emoji:'🐻', sentDE:'Der Bär mag Honig sehr!',           sentUA:'ведмідь дуже любить мед!' },
+      { de:'ente',   ua:'качка',   ph:'katschka',  emoji:'🦆', sentDE:'Die Ente schwimmt auf dem Teich!',  sentUA:'качка плаває на ставку!' },
+    ]
+  },
+  { id:'orte', emoji:'🏠', de:'Orte', ua:'місця', ph:'misjzja',
+    words:[
+      { de:'haus',    ua:'будинок', ph:'budynok',  emoji:'🏠', sentDE:'Unser Haus ist gemütlich!',          sentUA:'наш будинок затишний!' },
+      { de:'garten',  ua:'сад',     ph:'sad',      emoji:'🌷', sentDE:'Im Garten wachsen Blumen!',          sentUA:'у саду ростуть квіти!' },
+      { de:'park',    ua:'парк',    ph:'park',     emoji:'🌳', sentDE:'Im Park spielen Kinder!',            sentUA:'у парку грають діти!' },
+      { de:'draußen', ua:'надворі', ph:'nadwori',  emoji:'🌤️', sentDE:'Draußen ist die frische Luft!',     sentUA:'надворі свіже повітря!' },
+      { de:'drinnen', ua:'всередині',ph:'wseredyni',emoji:'🏡',sentDE:'Drinnen ist es schön warm!',         sentUA:'всередині тепло й затишно!' },
+      { de:'oben',    ua:'вгорі',   ph:'whori',    emoji:'⬆️', sentDE:'Oben ist die Decke!',               sentUA:'вгорі стеля!' },
+      { de:'unten',   ua:'внизу',   ph:'wnyzu',    emoji:'⬇️', sentDE:'Unten ist der Boden!',              sentUA:'внизу підлога!' },
+      { de:'hier',    ua:'тут',     ph:'tut',      emoji:'📍', sentDE:'Hier bin ich!',                     sentUA:'я тут!' },
+      { de:'da',      ua:'там',     ph:'tam',      emoji:'👉', sentDE:'Da ist der Ball!',                  sentUA:'там м\'яч!' },
+    ]
+  },
+  { id:'aktionen', emoji:'🏃', de:'Aktionen', ua:'дії', ph:'diji',
+    words:[
+      { de:'essen',   ua:'їсти',    ph:'jisty',    emoji:'🍽️', sentDE:'Wir essen zusammen!',              sentUA:'ми їмо разом!' },
+      { de:'trinken', ua:'пити',    ph:'pyty',     emoji:'🥤', sentDE:'Trinken macht frisch!',            sentUA:'пити корисно!' },
+      { de:'schlafen',ua:'спати',   ph:'spaty',    emoji:'😴', sentDE:'Schlafen macht mich stark!',       sentUA:'спати — це добре!' },
+      { de:'spielen', ua:'гратися', ph:'hratysia', emoji:'🎲', sentDE:'Spielen macht riesig Spaß!',       sentUA:'гратися дуже весело!' },
+      { de:'gehen',   ua:'іти',     ph:'ity',      emoji:'🚶', sentDE:'Wir gehen in den Park!',           sentUA:'ми йдемо до парку!' },
+      { de:'kommen',  ua:'прийти',  ph:'pryjty',   emoji:'🏃', sentDE:'Komm schnell her!',                sentUA:'прийди швидко!' },
+      { de:'sitzen',  ua:'сидіти',  ph:'sydity',   emoji:'🪑', sentDE:'Ich sitze ganz ruhig!',            sentUA:'я сиджу спокійно!' },
+    ]
+  },
+  { id:'gefuehle', emoji:'😊', de:'Gefühle', ua:'почуття', ph:'potschuttja',
+    words:[
+      { de:'glücklich', ua:'щасливий',  ph:'schtschaslywyi', emoji:'😄', sentDE:'Ich bin so glücklich heute!',    sentUA:'я такий щасливий сьогодні!' },
+      { de:'traurig',   ua:'сумний',    ph:'sumnyj',         emoji:'😢', sentDE:'Bist du traurig? Ich helfe dir!',sentUA:'ти сумний? я допоможу тобі!' },
+      { de:'müde',      ua:'втомлений', ph:'wtomlenyj',      emoji:'😪', sentDE:'Ich bin so müde und schläfrig!', sentUA:'я такий втомлений і сонний!' },
+      { de:'hungrig',   ua:'голодний',  ph:'holodnyj',       emoji:'🤤', sentDE:'Ich bin hungrig – wo ist das Essen?', sentUA:'я голодний — де їжа?' },
+      { de:'durstig',   ua:'спраглий',  ph:'sprahlyj',       emoji:'🥵', sentDE:'Ich bin durstig, ich brauche Wasser!', sentUA:'я хочу пити, дайте воду!' },
+      { de:'angst',     ua:'страшно',   ph:'straschno',      emoji:'😨', sentDE:'Habe keine Angst, ich bin da!',  sentUA:'не бійся, я тут!' },
+      { de:'kuscheln',  ua:'обійматись',ph:'obijmatysj',     emoji:'🤗', sentDE:'Kuscheln macht alles besser!',   sentUA:'обійматись — це приємно!' },
+      { de:'wehtun',    ua:'боляче',    ph:'boljache',       emoji:'🤕', sentDE:'Tut es weh? Ich puste drauf!',   sentUA:'болить? я подмухаю!' },
+    ]
+  },
+  { id:'sprechen', emoji:'💬', de:'Sprechen', ua:'слова', ph:'slowa',
+    words:[
+      { de:'ja',      ua:'так',        ph:'tak',           emoji:'✅', sentDE:'Ja, ich will spielen!',            sentUA:'так, я хочу гратися!' },
+      { de:'nein',    ua:'ні',         ph:'ni',            emoji:'❌', sentDE:'Nein, das mag ich nicht!',         sentUA:'ні, мені це не подобається!' },
+      { de:'bitte',   ua:'будь ласка', ph:'budj laska',    emoji:'🙏', sentDE:'Bitte, darf ich das haben?',       sentUA:'будь ласка, можна мені це?' },
+      { de:'danke',   ua:'дякую',      ph:'djakuju',       emoji:'💛', sentDE:'Danke, das ist so nett!',          sentUA:'дякую, це так мило!' },
+      { de:'hallo',   ua:'привіт',     ph:'prywit',        emoji:'👋', sentDE:'Hallo, wie geht es dir?',          sentUA:'привіт, як у тебе справи?' },
+      { de:'tschüss', ua:'до побачення',ph:'do pobatshennja',emoji:'👋',sentDE:'Tschüss, bis bald!',             sentUA:'до побачення, до зустрічі!' },
+      { de:'nochmal', ua:'ще раз',     ph:'schtsche ras',  emoji:'🔁', sentDE:'Nochmal! Das ist so lustig!',      sentUA:'ще раз! це так весело!' },
+      { de:'stopp',   ua:'стоп',       ph:'stop',          emoji:'🛑', sentDE:'Stopp! Nicht so schnell!',         sentUA:'стоп! не так швидко!' },
+      { de:'ich',     ua:'я',          ph:'ja',            emoji:'👤', sentDE:'Ich bin klein und schlau!',         sentUA:'я маленький і розумний!' },
+      { de:'du',      ua:'ти',         ph:'ty',            emoji:'👆', sentDE:'Du bist mein bester Freund!',       sentUA:'ти мій найкращий друг!' },
+    ]
+  },
+  { id:'farben', emoji:'🌈', de:'Farben', ua:'кольори', ph:'kolory',
+    words:[
+      { de:'rot',    ua:'червоний',      ph:'tscherwonyj',     emoji:'🔴', sentDE:'Rot ist die Farbe der Liebe!',    sentUA:'червоний — колір любові!' },
+      { de:'blau',   ua:'синій',         ph:'synyj',           emoji:'🔵', sentDE:'Blau ist die Farbe des Himmels!', sentUA:'синій — колір неба!' },
+      { de:'gelb',   ua:'жовтий',        ph:'showtyj',         emoji:'🟡', sentDE:'Gelb ist die Farbe der Sonne!',   sentUA:'жовтий — колір сонця!' },
+      { de:'grün',   ua:'зелений',       ph:'selenyj',         emoji:'🟢', sentDE:'Grün ist die Farbe des Grases!',  sentUA:'зелений — колір трави!' },
+      { de:'orange', ua:'помаранчевий',  ph:'pomarantschewyi', emoji:'🟠', sentDE:'Orange ist so eine tolle Farbe!', sentUA:'помаранчевий — яскравий колір!' },
+      { de:'lila',   ua:'фіолетовий',    ph:'fioletowyi',      emoji:'🟣', sentDE:'Lila ist so eine schöne Farbe!',  sentUA:'фіолетовий — гарний колір!' },
+      { de:'schwarz',ua:'чорний',        ph:'tschornyj',       emoji:'⚫', sentDE:'Schwarz ist die Farbe der Nacht!',sentUA:'чорний — колір ночі!' },
+      { de:'weiß',   ua:'білий',         ph:'bilyj',           emoji:'⚪', sentDE:'Weiß ist die Farbe des Schnees!', sentUA:'білий — колір снігу!' },
+      { de:'groß',   ua:'великий',       ph:'welykyi',         emoji:'🔺', sentDE:'Ich werde bald groß sein!',       sentUA:'я скоро буду великим!' },
+      { de:'klein',  ua:'маленький',     ph:'malenjkyj',       emoji:'🔻', sentDE:'Klein, aber oho!',                sentUA:'маленький, але сильний!' },
+      { de:'rund',   ua:'круглий',       ph:'kruhlyi',         emoji:'⭕', sentDE:'Die Erde ist rund!',              sentUA:'земля кругла!' },
+    ]
+  },
 ];
 
 // ═══════════════════════════════════════════════════════
 // LANGUAGE MODES (independent per game)
 // ═══════════════════════════════════════════════════════
-
-let numLang = 'both';   // de | both | ua
-let abcLang = 'both';   // de | both | ua  (also controls which alphabet)
-let memLang = 'both';   // de | both | ua
+let numLang   = 'both';
+let abcLang   = 'both';
+let memLang   = 'both';
+let vocabLang = 'both';
 
 // ═══════════════════════════════════════════════════════
-// OTHER STATE
+// STATE
 // ═══════════════════════════════════════════════════════
-
 let currentNumber = 0;
 let currentLetter = 0;
-let memCards  = [];
+let memCards   = [];
 let memFlipped = [];
 let memMatches = 0;
 let memLocked  = false;
 let ukVoiceOK  = false;
 
+// Numbers: second-tap tracking
+let numLastIdx  = -1;
+let numTapState = 0;   // 0=word 1=sentence
+
+// ABC: second-tap tracking
+let abcLastKey  = '';
+let abcTapState = 0;
+
+// Vocab state
+let vocabCatIdx = -1;  // -1 = category view
+let vocabLastKey = '';
+let vocabTapState = 0;
+
 // ═══════════════════════════════════════════════════════
 // VOICE DETECTION
 // ═══════════════════════════════════════════════════════
-
 function checkVoices() {
   const voices = speechSynthesis.getVoices();
-  if (!voices.length) return; // not loaded yet
+  if (!voices.length) return;
   ukVoiceOK = voices.some(v => v.lang.startsWith('uk'));
-  if (!ukVoiceOK) {
-    document.getElementById('no-uk-banner').style.display = 'flex';
-  }
+  if (!ukVoiceOK) document.getElementById('no-uk-banner').style.display = 'flex';
 }
-
 if (window.speechSynthesis) {
   speechSynthesis.onvoiceschanged = checkVoices;
-  // Chrome already has voices synchronously on reload
   if (speechSynthesis.getVoices().length) checkVoices();
 }
 
 // ═══════════════════════════════════════════════════════
 // SCREEN NAVIGATION
 // ═══════════════════════════════════════════════════════
-
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
 
 // ═══════════════════════════════════════════════════════
-// SPEECH – single queued chain
+// SPEECH
 // ═══════════════════════════════════════════════════════
-
 function speak(text, lang, onEnd) {
   if (!window.speechSynthesis) { onEnd?.(); return; }
   speechSynthesis.cancel();
-  const utt  = new SpeechSynthesisUtterance(text);
-  utt.lang   = lang;
-  utt.rate   = 0.78;
-  utt.pitch  = 1.15;
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang  = lang;
+  utt.rate  = 0.78;
+  utt.pitch = 1.15;
   utt.volume = 1;
-  // pick best matching voice
   const voices = speechSynthesis.getVoices();
   const pre    = lang.slice(0, 2);
   const match  = voices.find(v => v.lang.startsWith(pre));
@@ -611,23 +900,33 @@ function speak(text, lang, onEnd) {
   speechSynthesis.speak(utt);
 }
 
-// Play a list of {text,lang} utterances in sequence with a pause between each
-function speakQueue(items, idx = 0) {
+// items = [{text, lang}], pauseMs between items
+function speakQueue(items, idx = 0, pauseMs = 700) {
   if (idx >= items.length) return;
   speak(items[idx].text, items[idx].lang, () => {
-    if (idx + 1 < items.length) setTimeout(() => speakQueue(items, idx + 1), 420);
+    if (idx + 1 < items.length) setTimeout(() => speakQueue(items, idx + 1, pauseMs), pauseMs);
   });
+}
+
+// Play intro announcement in both languages
+function playIntro(deText, uaText) {
+  speakQueue([
+    { text: deText, lang: 'de-DE' },
+    { text: uaText, lang: 'uk-UA' }
+  ], 0, 700);
 }
 
 // ═══════════════════════════════════════════════════════
 // NUMBERS
 // ═══════════════════════════════════════════════════════
-
 function startNumbers() {
   currentNumber = 0;
+  numLastIdx    = -1;
+  numTapState   = 0;
   showScreen('screen-numbers');
   applyNumLang();
   updateNumberCard(false);
+  playIntro('Lass uns Zahlen lernen!', 'давай вивчимо цифри!');
 }
 
 function setNumLang(mode) {
@@ -637,10 +936,8 @@ function setNumLang(mode) {
 }
 
 function applyNumLang() {
-  const deLine = document.getElementById('num-de-line');
-  const uaLine = document.getElementById('num-ua-line');
-  deLine.classList.toggle('dim', numLang === 'ua');
-  uaLine.classList.toggle('dim', numLang === 'de');
+  document.getElementById('num-de-line').classList.toggle('dim', numLang === 'ua');
+  document.getElementById('num-ua-line').classList.toggle('dim', numLang === 'de');
 }
 
 function updateNumberCard(animate = true) {
@@ -649,12 +946,15 @@ function updateNumberCard(animate = true) {
   document.getElementById('num-emoji').textContent  = n.emoji;
   document.getElementById('num-de').textContent     = n.de;
   document.getElementById('num-ua').textContent     = n.ua;
+  document.getElementById('num-ph').textContent     = '(' + n.ph + ')';
   if (animate) animateCard('number-card');
   renderProgress('num-progress', NUMBERS.length, currentNumber);
 }
 
 function changeNumber(dir) {
   currentNumber = (currentNumber + dir + NUMBERS.length) % NUMBERS.length;
+  numLastIdx    = -1;
+  numTapState   = 0;
   updateNumberCard(true);
 }
 
@@ -662,78 +962,80 @@ function speakNumber() {
   const n = NUMBERS[currentNumber];
   bounceCard('number-card');
   celebrate();
+
+  const isSame = (numLastIdx === currentNumber);
+  if (!isSame) {
+    numLastIdx  = currentNumber;
+    numTapState = 0;
+  }
+
   const q = [];
-  if (numLang === 'de'   || numLang === 'both') q.push({ text: n.num + '. ' + n.de, lang: 'de-DE' });
-  if (numLang === 'ua'   || numLang === 'both') q.push({ text: n.num + '. ' + n.ua, lang: 'uk-UA' });
-  speakQueue(q);
+  if (numTapState === 0) {
+    // First tap: speak word only (no digit prefix)
+    if (numLang === 'de'   || numLang === 'both') q.push({ text: n.de,      lang: 'de-DE' });
+    if (numLang === 'ua'   || numLang === 'both') q.push({ text: n.ua,      lang: 'uk-UA' });
+    numTapState = 1;
+  } else if (numTapState === 1) {
+    // Second tap: sentence
+    if (numLang === 'de'   || numLang === 'both') q.push({ text: n.sentDE,  lang: 'de-DE' });
+    if (numLang === 'ua'   || numLang === 'both') q.push({ text: n.sentUA,  lang: 'uk-UA' });
+    numTapState = 0;
+  }
+  speakQueue(q, 0, 700);
 }
 
 // ═══════════════════════════════════════════════════════
 // ABC
 // ═══════════════════════════════════════════════════════
-
 function startABC() {
   currentLetter = 0;
+  abcLastKey    = '';
+  abcTapState   = 0;
   showScreen('screen-abc');
   applyAbcLang();
   buildLetterGrid();
   updateLetterCard(false);
+  playIntro('Lernen wir das ABC!', 'вивчаємо абетку!');
 }
 
 function setAbcLang(mode) {
   abcLang = mode;
   ['de','both','ua'].forEach(m => document.getElementById('alb-'+m).classList.toggle('active', m === mode));
+  abcLastKey  = '';
+  abcTapState = 0;
   currentLetter = 0;
   applyAbcLang();
   buildLetterGrid();
   updateLetterCard(false);
 }
 
-// Which alphabet array to use
-function getAlpha() {
-  return abcLang === 'ua' ? ALPHA_UA : ALPHA_DE;
-}
-// Primary language code for current alphabet
-function alphaPrimary() {
-  return abcLang === 'ua' ? 'uk-UA' : 'de-DE';
-}
-// Secondary language code (other one) for BEIDE mode
-function alphaSecondary() {
-  return abcLang === 'ua' ? 'de-DE' : 'uk-UA';
-}
+function getAlpha()      { return abcLang === 'ua' ? ALPHA_UA : ALPHA_DE; }
+function alphaPrimary()  { return abcLang === 'ua' ? 'uk-UA'  : 'de-DE';  }
+function alphaSecondary(){ return abcLang === 'ua' ? 'de-DE'  : 'uk-UA';  }
 
 function applyAbcLang() {
   const isUA   = abcLang === 'ua';
-  const isBoth = abcLang === 'both';
-
-  // symbol colour
   const sym = document.getElementById('letter-symbol');
   sym.className = 'big-symbol ' + (isUA ? 'letter-color-ua' : 'letter-color-de');
 
-  // flag rows
   const deRow = document.getElementById('letter-de-row');
   const uaRow = document.getElementById('letter-ua-row');
 
+  // Always show BOTH rows; dim inactive one
+  deRow.style.display = '';
+  uaRow.style.display = '';
+
   if (isUA) {
-    // UA alphabet: show UA word as primary, DE as secondary below
-    deRow.style.display  = isBoth ? '' : 'none';
-    uaRow.style.display  = '';
-    // swap the flag labels
-    deRow.querySelector('span').textContent = '🇩🇪';
-    uaRow.querySelector('span').textContent = '🇺🇦';
-    // in UA mode: ua-row is the PRIMARY word; de-row is the alt
-    // We'll update the texts in updateLetterCard
-  } else if (isBoth) {
-    // DE alphabet + both: show DE word + UA translation
-    deRow.style.display = '';
-    uaRow.style.display = '';
-    deRow.querySelector('span').textContent = '🇩🇪';
-    uaRow.querySelector('span').textContent = '🇺🇦';
+    // UA mode: UA row is primary (active), DE row is secondary (dimmed)
+    uaRow.classList.remove('dim');
+    deRow.classList.add('dim');
+  } else if (abcLang === 'both') {
+    deRow.classList.remove('dim');
+    uaRow.classList.remove('dim');
   } else {
-    // DE alphabet only
-    deRow.style.display = '';
-    uaRow.style.display = 'none';
-    deRow.querySelector('span').textContent = '🇩🇪';
+    // DE only
+    deRow.classList.remove('dim');
+    uaRow.classList.add('dim');
   }
 }
 
@@ -746,6 +1048,8 @@ function buildLetterGrid() {
 
 function jumpToLetter(i) {
   currentLetter = i;
+  abcLastKey    = '';
+  abcTapState   = 0;
   buildLetterGrid();
   updateLetterCard(true);
   speakLetter();
@@ -758,18 +1062,20 @@ function updateLetterCard(animate = true) {
   document.getElementById('letter-symbol').textContent = l.letter;
   document.getElementById('letter-emoji').textContent  = l.emoji;
 
-  if (abcLang === 'ua') {
-    // Primary = Ukrainian word; secondary (DE row) = German alt
+  const isUA = abcLang === 'ua';
+  if (isUA) {
+    // UA alphabet: UA word primary, DE word secondary
     document.getElementById('letter-word-ua').textContent = l.word;
+    document.getElementById('letter-ph-ua').textContent   = '(' + (l.ph || '') + ')';
     document.getElementById('letter-word-de').textContent = l.wordAlt || '';
   } else {
-    // Primary = German word; secondary (UA row) = Ukrainian alt
+    // DE alphabet: DE word primary, UA word (wordAlt) secondary
     document.getElementById('letter-word-de').textContent = l.word;
     document.getElementById('letter-word-ua').textContent = l.wordAlt || '';
+    document.getElementById('letter-ph-ua').textContent   = l.wordAlt ? '(' + (l.phAlt || '') + ')' : '';
   }
 
   if (animate) animateCard('letter-card');
-
   document.querySelectorAll('#letter-grid .lg-btn').forEach((btn, i) =>
     btn.classList.toggle('active', i === currentLetter)
   );
@@ -778,47 +1084,73 @@ function updateLetterCard(animate = true) {
 function changeLetter(dir) {
   const alpha   = getAlpha();
   currentLetter = (currentLetter + dir + alpha.length) % alpha.length;
+  abcLastKey    = '';
+  abcTapState   = 0;
   updateLetterCard(true);
   speakLetter();
 }
 
 function speakLetter() {
-  const l   = getAlpha()[currentLetter];
-  const pri = alphaPrimary();
-  const sec = alphaSecondary();
+  const alpha = getAlpha();
+  const l     = alpha[currentLetter];
+  const pri   = alphaPrimary();
+  const sec   = alphaSecondary();
+  const key   = abcLang + ':' + currentLetter;
+
   bounceCard('letter-card');
   celebrate();
 
-  const q = [];
-  // Always speak primary language (letter + word) exactly once
-  q.push({ text: l.letter + '. ' + l.word, lang: pri });
-  // In BEIDE mode, also speak the translation word in the other language – once
-  if (abcLang === 'both' && l.wordAlt) {
-    q.push({ text: l.wordAlt, lang: sec });
+  const isSame = (abcLastKey === key);
+  if (!isSame) {
+    abcLastKey  = key;
+    abcTapState = 0;
   }
-  speakQueue(q);
+
+  const q = [];
+  if (abcTapState === 0) {
+    // Word tap
+    if (abcLang === 'ua') {
+      q.push({ text: l.letter + '. ' + l.word, lang: pri });
+      if (l.wordAlt) q.push({ text: l.wordAlt, lang: sec });
+    } else if (abcLang === 'both') {
+      q.push({ text: l.letter + '. ' + l.word, lang: pri });
+      if (l.wordAlt) q.push({ text: l.wordAlt, lang: sec });
+    } else {
+      q.push({ text: l.letter + '. ' + l.word, lang: pri });
+    }
+    abcTapState = 1;
+  } else {
+    // Sentence tap
+    if (abcLang === 'de')   q.push({ text: l.sentDE, lang: 'de-DE' });
+    if (abcLang === 'ua')   q.push({ text: l.sentUA, lang: 'uk-UA' });
+    if (abcLang === 'both') {
+      q.push({ text: l.sentDE, lang: 'de-DE' });
+      q.push({ text: l.sentUA, lang: 'uk-UA' });
+    }
+    abcTapState = 0;
+  }
+  speakQueue(q, 0, 700);
 }
 
 // ═══════════════════════════════════════════════════════
 // MEMORY
 // ═══════════════════════════════════════════════════════
-
 function startMemory() {
   showScreen('screen-memory');
   restartMemory();
+  playIntro("Lass uns Memory spielen!", "давай пограємо у пам'ять!");
 }
 
 function setMemLang(mode) {
   memLang = mode;
   ['de','both','ua'].forEach(m => document.getElementById('mlb-'+m).classList.toggle('active', m === mode));
-  // rebuild cards to reflect new labels
   restartMemory();
 }
 
-function cardLabel(card) {
+function memCardLabel(card) {
   if (memLang === 'de')   return card.labelDE;
-  if (memLang === 'ua')   return card.labelUA;
-  return card.labelDE + '\n' + card.labelUA;   // both
+  if (memLang === 'ua')   return card.labelUA + ' <span class="ph">(' + card.ph + ')</span>';
+  return card.labelDE + '<br>' + card.labelUA + ' <span class="ph">(' + card.ph + ')</span>';
 }
 
 function restartMemory() {
@@ -839,7 +1171,7 @@ function restartMemory() {
         <div class="mem-face">🐾</div>
         <div class="mem-back">
           <div class="mem-back-emoji">${c.emoji}</div>
-          <div class="mem-back-label">${cardLabel(c).replace('\n','<br>')}</div>
+          <div class="mem-back-label">${memCardLabel(c)}</div>
         </div>
       </div>
     </div>`).join('');
@@ -853,11 +1185,10 @@ function flipCard(i) {
   c.flipped = true;
   document.getElementById('mc-' + i).classList.add('flipped');
 
-  // speak label in selected language(s)
   const q = [];
   if (memLang === 'de'   || memLang === 'both') q.push({ text: c.labelDE, lang: 'de-DE' });
   if (memLang === 'ua'   || memLang === 'both') q.push({ text: c.labelUA, lang: 'uk-UA' });
-  speakQueue(q);
+  speakQueue(q, 0, 700);
 
   memFlipped.push(i);
 
@@ -892,9 +1223,117 @@ function closeWin() {
 }
 
 // ═══════════════════════════════════════════════════════
+// VOCAB
+// ═══════════════════════════════════════════════════════
+function startVocab() {
+  vocabCatIdx   = -1;
+  vocabLastKey  = '';
+  vocabTapState = 0;
+  showScreen('screen-vocab');
+  setVocabLang(vocabLang, true);
+  showVocabCats();
+  playIntro('Lernen wir neue Wörter!', 'вивчаємо нові слова!');
+}
+
+function setVocabLang(mode, silent) {
+  vocabLang = mode;
+  ['de','both','ua'].forEach(m => document.getElementById('vlb-'+m).classList.toggle('active', m === mode));
+  // Re-render current view with new language
+  if (!silent) {
+    if (vocabCatIdx === -1) showVocabCats();
+    else showVocabWords(vocabCatIdx);
+  }
+}
+
+function vocabBack() {
+  if (vocabCatIdx === -1) {
+    showScreen('screen-mode');
+  } else {
+    vocabCatIdx   = -1;
+    vocabLastKey  = '';
+    vocabTapState = 0;
+    showVocabCats();
+  }
+}
+
+function showVocabCats() {
+  vocabCatIdx = -1;
+  document.getElementById('vocab-subtitle').textContent = 'wortschatz / словник';
+  const grid = document.getElementById('vocab-cat-grid');
+  grid.innerHTML = VOCAB_CATS.map((cat, i) => `
+    <button class="vocab-cat-btn" onclick="showVocabWords(${i})">
+      <div class="vocab-cat-emoji">${cat.emoji}</div>
+      <div class="vocab-cat-de">${cat.de}</div>
+      <div class="vocab-cat-ua">${cat.ua} <span class="ph">(${cat.ph})</span></div>
+    </button>
+  `).join('');
+  const scroll = document.getElementById('vocab-scroll');
+  scroll.innerHTML = '';
+  scroll.appendChild(grid);
+}
+
+function showVocabWords(catIdx) {
+  vocabCatIdx   = catIdx;
+  vocabLastKey  = '';
+  vocabTapState = 0;
+  const cat = VOCAB_CATS[catIdx];
+  document.getElementById('vocab-subtitle').textContent = cat.emoji + ' ' + cat.de + ' / ' + cat.ua;
+
+  const scroll = document.getElementById('vocab-scroll');
+  const grid = document.createElement('div');
+  grid.className = 'vocab-word-grid';
+  grid.id = 'vocab-word-grid';
+  grid.innerHTML = cat.words.map((w, wi) => buildVocabWordCard(w, catIdx, wi)).join('');
+  scroll.innerHTML = '';
+  scroll.appendChild(grid);
+}
+
+function buildVocabWordCard(w, catIdx, wi) {
+  let deLine = '';
+  let uaLine = '';
+
+  if (vocabLang === 'de' || vocabLang === 'both') {
+    deLine = `<div class="vocab-word-de">${w.emoji} ${w.de}</div>`;
+  }
+  if (vocabLang === 'ua' || vocabLang === 'both') {
+    uaLine = `<div class="vocab-word-ua">${w.ua} <span class="ph">(${w.ph})</span></div>`;
+  }
+
+  return `<button class="vocab-word-btn" onclick="speakVocabWord(${catIdx},${wi})">
+    ${deLine}${uaLine}
+  </button>`;
+}
+
+function speakVocabWord(catIdx, wi) {
+  const cat = VOCAB_CATS[catIdx];
+  const w   = cat.words[wi];
+  const key = catIdx + ':' + wi;
+  celebrate();
+
+  const isSame = (vocabLastKey === key);
+  if (!isSame) {
+    vocabLastKey  = key;
+    vocabTapState = 0;
+  }
+
+  const q = [];
+  if (vocabTapState === 0) {
+    // First tap: word
+    if (vocabLang === 'de'   || vocabLang === 'both') q.push({ text: w.de, lang: 'de-DE' });
+    if (vocabLang === 'ua'   || vocabLang === 'both') q.push({ text: w.ua, lang: 'uk-UA' });
+    vocabTapState = 1;
+  } else {
+    // Second tap: sentence
+    if (vocabLang === 'de'   || vocabLang === 'both') q.push({ text: w.sentDE, lang: 'de-DE' });
+    if (vocabLang === 'ua'   || vocabLang === 'both') q.push({ text: w.sentUA, lang: 'uk-UA' });
+    vocabTapState = 0;
+  }
+  speakQueue(q, 0, 700);
+}
+
+// ═══════════════════════════════════════════════════════
 // CAT TALK
 // ═══════════════════════════════════════════════════════
-
 function catTalk(name, lang) {
   celebrate();
   speak(name, lang);
@@ -903,7 +1342,6 @@ function catTalk(name, lang) {
 // ═══════════════════════════════════════════════════════
 // ANIMATION HELPERS
 // ═══════════════════════════════════════════════════════
-
 function animateCard(id) {
   const card = document.getElementById(id);
   card.style.animation = 'none'; void card.offsetHeight;
@@ -927,7 +1365,6 @@ function renderProgress(id, total, current) {
 // ═══════════════════════════════════════════════════════
 // CELEBRATE
 // ═══════════════════════════════════════════════════════
-
 const STARS = ['⭐','🌟','✨','🎉','🎊','💫','🌈','🎈','🍀'];
 
 function celebrate() {
@@ -947,7 +1384,6 @@ function celebrate() {
 // ═══════════════════════════════════════════════════════
 // KEYBOARD + SWIPE
 // ═══════════════════════════════════════════════════════
-
 document.addEventListener('keydown', e => {
   const id = document.querySelector('.screen.active')?.id;
   if (id === 'screen-numbers') {
