@@ -1259,7 +1259,10 @@ function vocabBack() {
 function showVocabCats() {
   vocabCatIdx = -1;
   document.getElementById('vocab-subtitle').textContent = 'wortschatz / словник';
-  const grid = document.getElementById('vocab-cat-grid');
+  const scroll = document.getElementById('vocab-scroll');
+  const grid = document.createElement('div');
+  grid.className = 'vocab-cat-grid';
+  grid.id = 'vocab-cat-grid';
   grid.innerHTML = VOCAB_CATS.map((cat, i) => `
     <button class="vocab-cat-btn" onclick="showVocabWords(${i})">
       <div class="vocab-cat-emoji">${cat.emoji}</div>
@@ -1267,7 +1270,6 @@ function showVocabCats() {
       <div class="vocab-cat-ua">${cat.ua} <span class="ph">(${cat.ph})</span></div>
     </button>
   `).join('');
-  const scroll = document.getElementById('vocab-scroll');
   scroll.innerHTML = '';
   scroll.appendChild(grid);
 }
