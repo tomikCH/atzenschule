@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>три кота – lernspiel 🐱</title>
+<title>katzenschule 🐱 – deutsch & ukrainisch für kinder</title>
 <style>
 /* ── CSS CUSTOM PROPERTIES ────────────────────── */
 :root {
@@ -450,12 +450,12 @@ body {
 <div id="screen-start" class="screen active">
   <div id="today-banner"></div>
   <div id="sticker-row"></div>
-  <div class="title">три кота 🐱<br><span style="font-size:.55em">lernspiel</span></div>
-  <div class="subtitle">zahlen &amp; buchstaben lernen!</div>
+  <div class="title">🐱 katzenschule<br><span style="font-size:.55em">deutsch &amp; ukrainisch</span></div>
+  <div class="subtitle">zahlen &amp; buchstaben lernen – für kinder ab 2,5 jahren!</div>
   <div class="cats-row">
 
-    <!-- компот – orange tabby -->
-    <div class="cat-wrap" onclick="catTalk('компот','uk-UA')">
+    <!-- рижик – orange tabby -->
+    <div class="cat-wrap" onclick="catTalk('рижик','uk-UA')">
       <svg width="82" height="100" viewBox="0 0 100 120">
         <ellipse cx="50" cy="105" rx="26" ry="16" fill="#F4921E"/>
         <circle  cx="50" cy="56"  r="39"  fill="#F4921E"/>
@@ -481,10 +481,10 @@ body {
         <line x1="46" y1="64" x2="20" y2="59" stroke="#C87020" stroke-width="1.5" opacity=".65"/>
         <line x1="46" y1="67" x2="20" y2="67" stroke="#C87020" stroke-width="1.5" opacity=".65"/>
       </svg>
-      <div class="cat-label">компот</div>
+      <div class="cat-label">рижик</div>
     </div>
 
-    <!-- кекс – beige/cream (biggest) -->
+    <!-- пушок – beige/cream (biggest) -->
     <div class="cat-wrap" onclick="catKeksTap()" style="margin-bottom:-8px">
       <svg width="95" height="115" viewBox="0 0 100 120">
         <ellipse cx="50" cy="107" rx="28" ry="16" fill="#F5DEB3"/>
@@ -509,11 +509,11 @@ body {
         <line x1="46" y1="65" x2="20" y2="60" stroke="#C8AA80" stroke-width="1.5" opacity=".65"/>
         <line x1="46" y1="68" x2="20" y2="68" stroke="#C8AA80" stroke-width="1.5" opacity=".65"/>
       </svg>
-      <div class="cat-label">кекс</div>
+      <div class="cat-label">пушок</div>
     </div>
 
-    <!-- пудинг – gray girl with bow -->
-    <div class="cat-wrap" onclick="catTalk('пудинг','uk-UA')">
+    <!-- сніжка – gray girl with bow -->
+    <div class="cat-wrap" onclick="catTalk('сніжка','uk-UA')">
       <svg width="82" height="100" viewBox="0 0 100 120">
         <ellipse cx="50" cy="105" rx="26" ry="16" fill="#8890A8"/>
         <circle  cx="50" cy="56"  r="39"  fill="#8890A8"/>
@@ -543,7 +543,7 @@ body {
         <line x1="46" y1="64" x2="20" y2="59" stroke="#6A6E82" stroke-width="1.5" opacity=".6"/>
         <line x1="46" y1="67" x2="20" y2="67" stroke="#6A6E82" stroke-width="1.5" opacity=".6"/>
       </svg>
-      <div class="cat-label">пудинг</div>
+      <div class="cat-label">сніжка</div>
     </div>
 
   </div>
@@ -707,7 +707,7 @@ const NUMBERS = [
   { num:2,  de:'zwei',   ua:'два',     ph:'dwa',      emoji:'🐱🐱',
     sentDE:'Ich habe zwei Augen!',          sentUA:'У мене два ока!' },
   { num:3,  de:'drei',   ua:'три',     ph:'try',      emoji:'🐱🐱🐱',
-    sentDE:'Drei Katzen spielen zusammen!', sentUA:'три кота грають разом!' },
+    sentDE:'Drei Katzen spielen zusammen!', sentUA:'три кошенята грають разом!' },
   { num:4,  de:'vier',   ua:'чотири',  ph:'tschotyry', emoji:'⭐⭐⭐⭐',
     sentDE:'Vier Jahreszeiten gibt es!',    sentUA:'чотири пори року є!' },
   { num:5,  de:'fünf',   ua:"п'ять",  ph:"pjatj",    emoji:'🌟🌟🌟🌟🌟',
@@ -1305,7 +1305,7 @@ function showMilestoneBanner() {
 // PARENT STATS
 // ═══════════════════════════════════════════════════════
 function catKeksTap() {
-  catTalk('кекс', 'uk-UA');
+  catTalk('пушок', 'uk-UA');
   parentTapCount++;
   clearTimeout(parentTapTimer);
   parentTapTimer = setTimeout(() => { parentTapCount = 0; }, 2000);
