@@ -5,16 +5,158 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>три кота – lernspiel 🐱</title>
 <style>
+/* ── CSS CUSTOM PROPERTIES ────────────────────── */
+:root {
+  --c-bg:#FFF9E6; --c-card:#fff; --c-text:#333; --c-sub:#666; --c-shadow:rgba(0,0,0,.14);
+  --c-s1:#FFE566; --c-s2:#FF8C42; --c-s3:#FF6B8A;
+  --c-m1:#A8E6CF; --c-m2:#56C3A0;
+  --c-n1:#FFF3B0; --c-n2:#FFD166;
+  --c-a1:#F0C6D6; --c-a2:#E87CA0;
+  --c-r1:#D4F0FF; --c-r2:#7ECFFF;
+  --c-v1:#7B68EE; --c-v2:#4A90D9;
+}
+[data-dark] {
+  --c-bg:#12121E; --c-card:#2A2A3E; --c-text:#EEE; --c-sub:#AAA; --c-shadow:rgba(0,0,0,.5);
+  --c-s1:#1A1A2E; --c-s2:#16213E; --c-s3:#533483;
+  --c-m1:#0D2E24; --c-m2:#0A2020;
+  --c-n1:#2A2500; --c-n2:#4A3800;
+  --c-a1:#2A1020; --c-a2:#5A2040;
+  --c-r1:#0A1A2A; --c-r2:#0A2A4A;
+  --c-v1:#1A0A4A; --c-v2:#0A2A5A;
+}
+
+/* ── RESET ────────────────────────────────────── */
+html { position: fixed; width: 100%; overflow: hidden; }
 * {
   box-sizing: border-box; margin: 0; padding: 0;
   -webkit-tap-highlight-color: transparent;
   user-select: none; touch-action: manipulation;
 }
+button { -webkit-appearance: none; appearance: none; touch-action: manipulation; }
 body {
   font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
-  background: #FFF9E6; overflow: hidden;
+  background: var(--c-bg); overflow: hidden;
   width: 100vw; height: 100vh;
   display: flex; align-items: center; justify-content: center;
+}
+
+/* ── TOP CONTROLS (dark + mute) ───────────────── */
+#top-controls {
+  position: fixed; top: 10px; right: 10px; z-index: 550; display: flex; gap: 7px;
+}
+#dark-btn, #mute-btn {
+  background: rgba(255,255,255,.22); border: none; border-radius: 50%;
+  width: 44px; height: 44px; font-size: 20px; cursor: pointer; line-height: 1;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+#dark-btn:active, #mute-btn:active { background: rgba(255,255,255,.4); }
+
+/* ── TODAY BANNER / STICKERS ──────────────────── */
+#today-banner {
+  display: none; background: rgba(255,255,255,.25); border-radius: 20px;
+  padding: 7px 18px; color: white; font-size: clamp(12px,2.4vw,17px);
+  text-align: center; margin-bottom: 6px;
+}
+#sticker-row { font-size: clamp(20px,4vw,28px); min-height: 34px; margin-bottom: 6px; }
+
+/* ── MILESTONE BANNER ─────────────────────────── */
+#milestone-banner {
+  display: none; position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  background: linear-gradient(135deg,#FFD700,#FF8C00); color: white;
+  border-radius: 22px; padding: 22px 36px; font-size: clamp(20px,4.5vw,32px);
+  z-index: 650; box-shadow: 0 8px 30px rgba(0,0,0,.3); text-align: center;
+  animation: cardPop .3s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ── COUNTING DOTS (numbers game) ─────────────── */
+#counting-wrap { display: flex; flex-direction: column; align-items: center; margin-top: 10px; flex-shrink: 0; }
+#counting-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: min(88vw,360px); }
+.count-dot {
+  background: rgba(255,255,255,.4); border: none; border-radius: 50%;
+  width: 54px; height: 54px; font-size: 24px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .18s, transform .15s; box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+.count-dot.lit { background: white; transform: scale(1.16); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+#counting-label { font-size: clamp(15px,3vw,22px); color: rgba(255,255,255,.9); margin-top: 8px; min-height: 26px; font-weight: bold; }
+
+/* ── MEMORY DIFFICULTY ────────────────────────── */
+.diff-bar { display: flex; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
+.diff-btn {
+  padding: 6px 12px; border: none; border-radius: 16px;
+  font-size: clamp(11px,2vw,14px); font-family: inherit; cursor: pointer;
+  background: rgba(255,255,255,.35); color: rgba(255,255,255,.9);
+  transition: background .2s; min-height: 36px;
+}
+.diff-btn.active { background: white; color: #0066AA; font-weight: bold; }
+
+/* ── VOCAB QUIZ BUTTON ────────────────────────── */
+.quiz-start-wrap { margin-bottom: 10px; text-align: center; }
+.quiz-start-btn {
+  background: rgba(255,255,255,.9); border: none; border-radius: 20px;
+  padding: 12px 28px; font-size: clamp(14px,2.8vw,20px); font-family: inherit;
+  cursor: pointer; color: #5000A0; font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15); min-height: 56px;
+}
+
+/* ── QUIZ SCREEN ──────────────────────────────── */
+#screen-quiz { background: linear-gradient(160deg,var(--c-v1) 0%,var(--c-v2) 100%);
+  justify-content: flex-start; padding: 8px 12px; overflow-y: auto; }
+.quiz-inner { display: flex; flex-direction: column; align-items: center;
+  width: 100%; max-width: 460px; margin: 0 auto; padding: 70px 0 16px; gap: 10px; }
+.quiz-meta { display: flex; justify-content: space-between; width: 100%;
+  color: white; font-size: clamp(18px,3.5vw,26px); font-weight: bold; }
+.quiz-emoji { font-size: clamp(64px,15vw,100px); line-height: 1; }
+.quiz-hint  { color: rgba(255,255,255,.75); font-size: clamp(13px,2.5vw,18px); }
+.quiz-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.quiz-answer-btn {
+  background: rgba(255,255,255,.92); border: none; border-radius: 16px;
+  padding: 16px 10px; font-size: clamp(13px,2.8vw,19px); font-family: inherit;
+  cursor: pointer; color: var(--c-text); min-height: 56px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.15); transition: transform .1s;
+  text-align: center; line-height: 1.3;
+}
+.quiz-answer-btn.quiz-correct { background: #4CAF50; color: white; }
+.quiz-answer-btn.quiz-wrong   { background: #F44336; color: white; }
+.quiz-answer-btn:disabled     { cursor: default; }
+.quiz-feedback { color: white; font-size: clamp(20px,4vw,30px); text-align: center; min-height: 38px; font-weight: bold; }
+.quiz-cat-title { color: rgba(255,255,255,.7); font-size: clamp(14px,2.8vw,20px); }
+
+/* ── PARENT STATS OVERLAY ─────────────────────── */
+#parent-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.88);
+  align-items: center; justify-content: center; z-index: 700;
+}
+.parent-box {
+  background: var(--c-card); border-radius: 24px; padding: 28px 22px;
+  max-width: 360px; width: 90%; max-height: 80vh; overflow-y: auto;
+  position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.45);
+}
+.parent-box h2 { color: var(--c-text); margin-bottom: 14px; font-size: 1.3em; }
+.stat-row { color: var(--c-text); padding: 9px 0; border-bottom: 1px solid rgba(128,128,128,.15); font-size: clamp(13px,2.4vw,16px); }
+.stat-row hr { border: none; border-top: 2px solid rgba(128,128,128,.2); margin: 6px 0; }
+.parent-close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 26px; cursor: pointer; color: var(--c-sub); }
+
+/* ── LEARNED BADGE ────────────────────────────── */
+.vocab-word-btn { position: relative; }
+.vocab-word-btn.learned { border: 2.5px solid #4CAF50; }
+.learned-badge { position: absolute; top: 5px; right: 7px; color: #4CAF50; font-size: 14px; font-weight: bold; }
+.card { position: relative; }
+.num-learned-badge { position: absolute; top: 12px; right: 14px; color: #4CAF50; font-size: 22px; font-weight: bold; display: none; }
+
+/* ── LANDSCAPE ────────────────────────────────── */
+@media (orientation:landscape) and (max-height:500px) {
+  .card { padding: 10px 20px; }
+  .big-symbol { font-size: clamp(36px,7vw,60px) !important; }
+  .card-emoji  { font-size: clamp(22px,5vw,36px) !important; }
+  .word-line   { font-size: clamp(11px,2.2vw,18px) !important; }
+  .count-dot   { width: 42px; height: 42px; font-size: 20px; }
+  #counting-dots { max-width: 55vw; }
+}
+/* ── REDUCED MOTION ───────────────────────────── */
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
 .screen {
   display: none; width: 100%; height: 100%;
@@ -30,8 +172,8 @@ body {
   margin-bottom: 14px; flex-shrink: 0;
 }
 .lb {
-  padding: 8px 16px; border: none; border-radius: 22px;
-  font-size: clamp(13px, 2.6vw, 18px); font-family: inherit; cursor: pointer;
+  padding: 6px 10px; border: none; border-radius: 22px;
+  font-size: clamp(11px, 2.2vw, 16px); font-family: inherit; cursor: pointer;
   background: transparent; color: rgba(255,255,255,0.85);
   transition: background .2s, transform .1s;
   white-space: nowrap;
@@ -53,9 +195,7 @@ body {
 #no-uk-banner a { color: #0066AA; text-decoration: underline; cursor: pointer; }
 
 /* ── START SCREEN ─────────────────────────────── */
-#screen-start {
-  background: linear-gradient(160deg, #FFE566 0%, #FF8C42 55%, #FF6B8A 100%);
-}
+#screen-start { background: linear-gradient(160deg, var(--c-s1) 0%, var(--c-s2) 55%, var(--c-s3) 100%); }
 .title {
   font-size: clamp(36px, 8vw, 80px); color: white;
   text-shadow: 4px 4px 0 rgba(0,0,0,0.18); text-align: center;
@@ -79,7 +219,7 @@ body {
 .start-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(0,0,0,.18); animation: none; }
 
 /* ── MODE SELECT ──────────────────────────────── */
-#screen-mode { background: linear-gradient(160deg, #A8E6CF 0%, #56C3A0 100%); }
+#screen-mode { background: linear-gradient(160deg, var(--c-m1) 0%, var(--c-m2) 100%); }
 .mode-title { font-size: clamp(20px,4.5vw,46px); color: white; text-shadow: 3px 3px 0 rgba(0,0,0,.12); margin-bottom: 28px; text-align: center; }
 .mode-grid { display: flex; flex-direction: column; gap: clamp(10px,2vh,18px); width: 100%; max-width: 420px; }
 .mode-btn {
@@ -106,11 +246,11 @@ body {
 .back-btn:active { transform: scale(.9); }
 
 /* ── NUMBERS SCREEN ───────────────────────────── */
-#screen-numbers { background: linear-gradient(160deg, #FFF3B0 0%, #FFD166 100%); }
+#screen-numbers { background: linear-gradient(160deg, var(--c-n1) 0%, var(--c-n2) 100%); }
 
 /* ── ABC SCREEN ───────────────────────────────── */
 #screen-abc {
-  background: linear-gradient(160deg, #F0C6D6 0%, #E87CA0 100%);
+  background: linear-gradient(160deg, var(--c-a1) 0%, var(--c-a2) 100%);
   justify-content: flex-start; padding-top: 8px; overflow: hidden;
 }
 .abc-inner { display: flex; flex-direction: column; align-items: center; width: 100%; flex: 1; overflow: hidden; }
@@ -118,7 +258,7 @@ body {
 
 /* ── CARD ─────────────────────────────────────── */
 .card {
-  background: white; border-radius: 28px; padding: 18px 34px;
+  background: var(--c-card); border-radius: 28px; padding: 18px 34px;
   box-shadow: 0 12px 36px rgba(0,0,0,.14); text-align: center; cursor: pointer;
   max-width: min(88vw,400px); min-width: min(72vw,260px); flex-shrink: 0;
   animation: cardPop .32s cubic-bezier(.34,1.56,.64,1);
@@ -173,7 +313,7 @@ body {
 
 /* ── MEMORY SCREEN ────────────────────────────── */
 #screen-memory {
-  background: linear-gradient(160deg, #D4F0FF 0%, #7ECFFF 100%);
+  background: linear-gradient(160deg, var(--c-r1) 0%, var(--c-r2) 100%);
   justify-content: flex-start; padding: 8px 12px 8px; overflow-y: auto;
 }
 .mem-header {
@@ -215,7 +355,7 @@ body {
 
 /* ── VOCAB SCREEN ─────────────────────────────── */
 #screen-vocab {
-  background: linear-gradient(160deg, #7B68EE 0%, #4A90D9 100%);
+  background: linear-gradient(160deg, var(--c-v1) 0%, var(--c-v2) 100%);
   justify-content: flex-start; padding: 8px 12px 8px; overflow: hidden;
 }
 .vocab-inner {
@@ -283,6 +423,11 @@ body {
 
 <div id="star-burst"></div>
 <div id="speech-indicator">🔊</div>
+<div id="milestone-banner"></div>
+<div id="top-controls">
+  <button id="dark-btn" onclick="toggleDark()" title="Dark Mode">🌙</button>
+  <button id="mute-btn" onclick="AudioManager.toggleMute()" title="Ton">🔊</button>
+</div>
 
 <div id="no-uk-banner">
   🇺🇦 Keine ukrainische Stimme gefunden. —
@@ -303,6 +448,8 @@ body {
 
 <!-- ═══════════════ START ═══════════════ -->
 <div id="screen-start" class="screen active">
+  <div id="today-banner"></div>
+  <div id="sticker-row"></div>
   <div class="title">три кота 🐱<br><span style="font-size:.55em">lernspiel</span></div>
   <div class="subtitle">zahlen &amp; buchstaben lernen!</div>
   <div class="cats-row">
@@ -338,7 +485,7 @@ body {
     </div>
 
     <!-- кекс – beige/cream (biggest) -->
-    <div class="cat-wrap" onclick="catTalk('кекс','uk-UA')" style="margin-bottom:-8px">
+    <div class="cat-wrap" onclick="catKeksTap()" style="margin-bottom:-8px">
       <svg width="95" height="115" viewBox="0 0 100 120">
         <ellipse cx="50" cy="107" rx="28" ry="16" fill="#F5DEB3"/>
         <circle  cx="50" cy="55"  r="42"  fill="#F5DEB3"/>
@@ -422,12 +569,14 @@ body {
   <button class="back-btn" onclick="showScreen('screen-mode')">◀</button>
 
   <div class="lang-bar" id="num-lang-bar">
-    <button class="lb" id="nlb-de"   onclick="setNumLang('de')">🇩🇪 deutsch</button>
-    <button class="lb active" id="nlb-both" onclick="setNumLang('both')">🇩🇪+🇺🇦 beide</button>
-    <button class="lb" id="nlb-ua"   onclick="setNumLang('ua')">🇺🇦 укр</button>
+    <button class="lb" id="nlb-de"    onclick="setNumLang('de')">🇩🇪 DE</button>
+    <button class="lb active" id="nlb-both"  onclick="setNumLang('both')">🇩🇪+🇺🇦</button>
+    <button class="lb" id="nlb-ua-de" onclick="setNumLang('ua-de')">🇺🇦+🇩🇪</button>
+    <button class="lb" id="nlb-ua"    onclick="setNumLang('ua')">🇺🇦 UA</button>
   </div>
 
   <div id="number-card" class="card" onclick="speakNumber()">
+    <div class="num-learned-badge" id="num-check">✓</div>
     <div id="num-symbol" class="big-symbol num-color">1</div>
     <div id="num-emoji"  class="card-emoji">🐱</div>
     <div class="word-line" id="num-de-line"><span>🇩🇪</span><span id="num-de">eins</span></div>
@@ -440,6 +589,10 @@ body {
     <div id="num-progress"></div>
     <button class="nav-btn" onclick="changeNumber(1)">▶</button>
   </div>
+  <div id="counting-wrap">
+    <div id="counting-dots"></div>
+    <div id="counting-label"></div>
+  </div>
 </div>
 
 
@@ -449,9 +602,10 @@ body {
   <div class="abc-inner">
 
     <div class="lang-bar" id="abc-lang-bar">
-      <button class="lb" id="alb-de"   onclick="setAbcLang('de')">🇩🇪 deutsch</button>
-      <button class="lb active" id="alb-both" onclick="setAbcLang('both')">🇩🇪+🇺🇦 beide</button>
-      <button class="lb" id="alb-ua"   onclick="setAbcLang('ua')">🇺🇦 укр</button>
+      <button class="lb" id="alb-de"    onclick="setAbcLang('de')">🇩🇪 DE</button>
+      <button class="lb active" id="alb-both"  onclick="setAbcLang('both')">🇩🇪+🇺🇦</button>
+      <button class="lb" id="alb-ua-de" onclick="setAbcLang('ua-de')">🇺🇦+🇩🇪</button>
+      <button class="lb" id="alb-ua"    onclick="setAbcLang('ua')">🇺🇦 UA</button>
     </div>
 
     <div id="letter-card" class="card" onclick="speakLetter()">
@@ -479,14 +633,20 @@ body {
 <div id="screen-memory" class="screen">
   <button class="back-btn" onclick="showScreen('screen-mode')">◀</button>
 
-  <div class="lang-bar" id="mem-lang-bar" style="margin-top:62px;margin-bottom:6px">
-    <button class="lb" id="mlb-de"   onclick="setMemLang('de')">🇩🇪 deutsch</button>
-    <button class="lb active" id="mlb-both" onclick="setMemLang('both')">🇩🇪+🇺🇦 beide</button>
-    <button class="lb" id="mlb-ua"   onclick="setMemLang('ua')">🇺🇦 укр</button>
+  <div class="diff-bar" style="margin-top:62px">
+    <button class="diff-btn" id="mdb-easy"   onclick="setMemDifficulty('easy')">🐣 leicht (4)</button>
+    <button class="diff-btn active" id="mdb-medium" onclick="setMemDifficulty('medium')">🐱 mittel (8)</button>
+    <button class="diff-btn" id="mdb-hard"   onclick="setMemDifficulty('hard')">🐯 schwer (12)</button>
+  </div>
+  <div class="lang-bar" id="mem-lang-bar" style="margin-bottom:6px">
+    <button class="lb" id="mlb-de"    onclick="setMemLang('de')">🇩🇪 DE</button>
+    <button class="lb active" id="mlb-both"  onclick="setMemLang('both')">🇩🇪+🇺🇦</button>
+    <button class="lb" id="mlb-ua-de" onclick="setMemLang('ua-de')">🇺🇦+🇩🇪</button>
+    <button class="lb" id="mlb-ua"    onclick="setMemLang('ua')">🇺🇦 UA</button>
   </div>
 
   <div class="mem-header">
-    <div class="mem-score">⭐ <span id="mem-score">0</span> / 8</div>
+    <div class="mem-score">⭐ <span id="mem-score">0 / 8</span></div>
     <button class="mem-new-btn" onclick="restartMemory()">🔄 neu / нова гра</button>
   </div>
   <div class="mem-grid" id="mem-grid"></div>
@@ -498,14 +658,41 @@ body {
   <button class="back-btn" id="vocab-back-btn" onclick="vocabBack()">◀</button>
   <div class="vocab-inner">
     <div class="lang-bar" id="vocab-lang-bar">
-      <button class="lb" id="vlb-de"   onclick="setVocabLang('de')">🇩🇪 deutsch</button>
-      <button class="lb active" id="vlb-both" onclick="setVocabLang('both')">🇩🇪+🇺🇦 beide</button>
-      <button class="lb" id="vlb-ua"   onclick="setVocabLang('ua')">🇺🇦 укр</button>
+      <button class="lb" id="vlb-de"    onclick="setVocabLang('de')">🇩🇪 DE</button>
+      <button class="lb active" id="vlb-both"  onclick="setVocabLang('both')">🇩🇪+🇺🇦</button>
+      <button class="lb" id="vlb-ua-de" onclick="setVocabLang('ua-de')">🇺🇦+🇩🇪</button>
+      <button class="lb" id="vlb-ua"    onclick="setVocabLang('ua')">🇺🇦 UA</button>
     </div>
     <div class="vocab-subtitle" id="vocab-subtitle">wortschatz / словник</div>
     <div class="vocab-scroll" id="vocab-scroll">
       <div class="vocab-cat-grid" id="vocab-cat-grid"></div>
     </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════ QUIZ ═══════════════ -->
+<div id="screen-quiz" class="screen">
+  <button class="back-btn" onclick="exitQuiz()">◀</button>
+  <div class="quiz-inner">
+    <div class="quiz-meta">
+      <span>⭐ <span id="quiz-score">0</span></span>
+      <span id="quiz-streak-display">🔥 0</span>
+    </div>
+    <div class="quiz-cat-title" id="quiz-cat-title"></div>
+    <div class="quiz-emoji" id="quiz-emoji">🐱</div>
+    <div class="quiz-hint">was ist das?</div>
+    <div class="quiz-grid" id="quiz-grid"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PARENT OVERLAY ═══════════════ -->
+<div id="parent-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);align-items:center;justify-content:center;z-index:700;">
+  <div class="parent-box">
+    <button class="parent-close" onclick="closeParentStats()">✕</button>
+    <h2>📊 Eltern-Statistik</h2>
+    <div id="parent-stats-content"></div>
   </div>
 </div>
 
@@ -680,14 +867,18 @@ const ALPHA_UA = [
 // id, emoji, labelUA, ph, labelDE
 // ═══════════════════════════════════════════════════════
 const MEMORY_POOL = [
-  { id:'cat',    emoji:'🐱', labelUA:'кіт',     ph:'kit',        labelDE:'Katze'  },
-  { id:'dog',    emoji:'🐶', labelUA:'пес',     ph:'pes',        labelDE:'Hund'   },
-  { id:'fish',   emoji:'🐟', labelUA:'риба',    ph:'ryba',       labelDE:'Fisch'  },
-  { id:'rabbit', emoji:'🐰', labelUA:'зайчик',  ph:'sajtschyk',  labelDE:'Hase'   },
-  { id:'fox',    emoji:'🦊', labelUA:'лисиця',  ph:'lysyzja',    labelDE:'Fuchs'  },
-  { id:'bear',   emoji:'🐻', labelUA:'ведмідь', ph:'wedmidj',    labelDE:'Bär'    },
-  { id:'panda',  emoji:'🐼', labelUA:'панда',   ph:'panda',      labelDE:'Panda'  },
-  { id:'frog',   emoji:'🐸', labelUA:'жаба',    ph:'shaba',      labelDE:'Frosch' },
+  { id:'cat',      emoji:'🐱', labelUA:'кіт',     ph:'kit',        labelDE:'Katze'   },
+  { id:'dog',      emoji:'🐶', labelUA:'пес',     ph:'pes',        labelDE:'Hund'    },
+  { id:'fish',     emoji:'🐟', labelUA:'риба',    ph:'ryba',       labelDE:'Fisch'   },
+  { id:'rabbit',   emoji:'🐰', labelUA:'зайчик',  ph:'sajtschyk',  labelDE:'Hase'    },
+  { id:'fox',      emoji:'🦊', labelUA:'лисиця',  ph:'lysyzja',    labelDE:'Fuchs'   },
+  { id:'bear',     emoji:'🐻', labelUA:'ведмідь', ph:'wedmidj',    labelDE:'Bär'     },
+  { id:'panda',    emoji:'🐼', labelUA:'панда',   ph:'panda',      labelDE:'Panda'   },
+  { id:'frog',     emoji:'🐸', labelUA:'жаба',    ph:'shaba',      labelDE:'Frosch'  },
+  { id:'wolf',     emoji:'🐺', labelUA:'вовк',    ph:'wowk',       labelDE:'Wolf'    },
+  { id:'tiger',    emoji:'🐯', labelUA:'тигр',    ph:'tyhr',       labelDE:'Tiger'   },
+  { id:'elephant', emoji:'🐘', labelUA:'слон',    ph:'slon',       labelDE:'Elefant' },
+  { id:'owl',      emoji:'🦉', labelUA:'сова',    ph:'sowa',       labelDE:'Eule'    },
 ];
 
 // ═══════════════════════════════════════════════════════
@@ -826,6 +1017,171 @@ const VOCAB_CATS = [
 ];
 
 // ═══════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════
+const CONFIG = {
+  SPEECH_RATE: 0.78,
+  SPEECH_PITCH: 1.15,
+  SPEECH_PAUSE_MS: 700,
+  IOS_DELAY_MS: 50,
+  IOS_NUDGE_MS: 5000,
+  MILESTONE: 5,
+  PARENT_TAPS: 5,
+  STORAGE_KEY: 'trikota_v1',
+  STICKER_EMOJIS: ['🐱','🐈','😸','😹','😺','😻','😼','😽','🙀','🐈‍⬛'],
+};
+
+// ═══════════════════════════════════════════════════════
+// SPEECH MANAGER
+// ═══════════════════════════════════════════════════════
+const SpeechManager = {
+  isIOS: /iPad|iPhone|iPod/.test(navigator.userAgent),
+  _nudge: null,
+
+  unlock() {
+    if (!window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(''); u.volume = 0;
+    speechSynthesis.speak(u);
+    AudioManager.unlock();
+  },
+
+  speak(text, lang, onEnd) {
+    if (!window.speechSynthesis) { onEnd?.(); return; }
+    speechSynthesis.cancel();
+    const doSpeak = () => {
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang  = lang; utt.rate = CONFIG.SPEECH_RATE;
+      utt.pitch = CONFIG.SPEECH_PITCH;
+      utt.volume = AudioManager.muted ? 0 : 1;
+      const voices = speechSynthesis.getVoices();
+      const m = voices.find(v => v.lang.startsWith(lang.slice(0,2)));
+      if (m) utt.voice = m;
+      const ind = document.getElementById('speech-indicator');
+      ind.classList.add('visible');
+      clearInterval(this._nudge);
+      if (this.isIOS) {
+        this._nudge = setInterval(() => {
+          speechSynthesis.pause(); speechSynthesis.resume();
+        }, CONFIG.IOS_NUDGE_MS);
+      }
+      utt.onend = utt.onerror = () => {
+        clearInterval(this._nudge);
+        ind.classList.remove('visible'); onEnd?.();
+      };
+      speechSynthesis.speak(utt);
+    };
+    this.isIOS ? setTimeout(doSpeak, CONFIG.IOS_DELAY_MS) : doSpeak();
+  },
+
+  queue(items, idx = 0, pauseMs = CONFIG.SPEECH_PAUSE_MS) {
+    if (idx >= items.length) return;
+    this.speak(items[idx].text, items[idx].lang, () => {
+      if (idx + 1 < items.length)
+        setTimeout(() => this.queue(items, idx + 1, pauseMs), pauseMs);
+    });
+  }
+};
+
+// ═══════════════════════════════════════════════════════
+// AUDIO MANAGER
+// ═══════════════════════════════════════════════════════
+const AudioManager = {
+  ctx: null, muted: false,
+
+  unlock() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  playTone(freq, dur, type = 'sine', vol = 0.3) {
+    if (this.muted || !this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+    osc.start(); osc.stop(this.ctx.currentTime + dur);
+  },
+
+  playTap()       { this.playTone(440, 0.1, 'sine', 0.2); },
+  playSuccess()   { [523,659,784].forEach((f,i) => setTimeout(() => this.playTone(f,.18,'sine',.28), i*110)); },
+  playMatch()     { [523,587,659,784].forEach((f,i) => setTimeout(() => this.playTone(f,.18,'sine',.28), i*95)); },
+  playWrong()     { this.playTone(220, 0.28, 'sine', 0.12); },
+  playMilestone() { [523,659,784,1047].forEach((f,i) => setTimeout(() => this.playTone(f,.3,'sine',.3), i*140)); },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    document.getElementById('mute-btn').textContent = this.muted ? '🔇' : '🔊';
+    try { localStorage.setItem('trikota_muted', this.muted ? '1' : '0'); } catch(e) {}
+  }
+};
+
+// ═══════════════════════════════════════════════════════
+// PROGRESS MANAGER
+// ═══════════════════════════════════════════════════════
+const ProgressManager = {
+  data: {
+    numbers:[], letters_de:[], letters_ua:[], vocab:{},
+    stars:0, stickers:0, todayCount:0, todayDate:'',
+    playMinutes:0, catCounts:{},
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (raw) Object.assign(this.data, JSON.parse(raw));
+    } catch(e) {}
+    const now = new Date();
+    if (this.data.todayDate !== now.toDateString()) {
+      this.data.todayCount = 0; this.data.todayDate = now.toDateString();
+    }
+  },
+
+  save() { try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(this.data)); } catch(e) {} },
+
+  _new(arr, val) {
+    if (arr.includes(val)) return false;
+    arr.push(val); this._inc(); return true;
+  },
+
+  _inc() {
+    this.data.todayCount++; this.data.stars++;
+    if (this.data.stars % CONFIG.MILESTONE === 0) {
+      this.data.stickers++;
+      this.save();
+      showMilestoneBanner();
+    } else {
+      this.save();
+    }
+  },
+
+  markNumber(i)         { return this._new(this.data.numbers, i); },
+  markLetter(i, mode)   {
+    const k = (mode==='ua'||mode==='ua-de') ? 'letters_ua' : 'letters_de';
+    return this._new(this.data[k], i);
+  },
+  markVocab(ci, wi)     {
+    if (!this.data.vocab[ci]) this.data.vocab[ci] = [];
+    const catId = VOCAB_CATS[ci]?.id;
+    if (catId) this.data.catCounts[catId] = (this.data.catCounts[catId]||0)+1;
+    return this._new(this.data.vocab[ci], wi);
+  },
+
+  isNumberLearned(i)       { return this.data.numbers.includes(i); },
+  isLetterLearned(i, mode) {
+    const k = (mode==='ua'||mode==='ua-de') ? 'letters_ua' : 'letters_de';
+    return this.data[k].includes(i);
+  },
+  isVocabLearned(ci, wi)   { return this.data.vocab[ci]?.includes(wi) || false; },
+
+  getFavoriteCategory() {
+    const e = Object.entries(this.data.catCounts);
+    return e.length ? e.sort((a,b)=>b[1]-a[1])[0][0] : null;
+  }
+};
+
+// ═══════════════════════════════════════════════════════
 // LANGUAGE MODES (independent per game)
 // ═══════════════════════════════════════════════════════
 let numLang   = 'both';
@@ -857,6 +1213,24 @@ let vocabCatIdx = -1;  // -1 = category view
 let vocabLastKey = '';
 let vocabTapState = 0;
 
+// Memory difficulty
+let memDifficulty = 'medium';
+
+// Counting dots (numbers game)
+let countingProgress = 0;
+
+// Quiz state
+let quizCatIdx = -1, quizScore = 0, quizStreak = 0, quizCorrectWordIdx = 0;
+
+// Parent stats easter egg
+let parentTapCount = 0, parentTapTimer = null;
+
+// Dark mode
+let darkMode = false;
+
+// Session tracking
+let sessionStart = 0;
+
 // ═══════════════════════════════════════════════════════
 // VOICE DETECTION
 // ═══════════════════════════════════════════════════════
@@ -875,45 +1249,93 @@ if (window.speechSynthesis) {
 // SCREEN NAVIGATION
 // ═══════════════════════════════════════════════════════
 function showScreen(id) {
+  // Track play time
+  if (sessionStart > 0) {
+    ProgressManager.data.playMinutes += Math.round((Date.now() - sessionStart) / 60000);
+    ProgressManager.save(); sessionStart = 0;
+  }
+  if (id !== 'screen-mode' && id !== 'screen-start') sessionStart = Date.now();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if (id === 'screen-start') updateStartBanner();
 }
 
 // ═══════════════════════════════════════════════════════
-// SPEECH
+// COMPAT SHIMS (keep old call sites working)
 // ═══════════════════════════════════════════════════════
-function speak(text, lang, onEnd) {
-  if (!window.speechSynthesis) { onEnd?.(); return; }
-  speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.lang  = lang;
-  utt.rate  = 0.78;
-  utt.pitch = 1.15;
-  utt.volume = 1;
-  const voices = speechSynthesis.getVoices();
-  const pre    = lang.slice(0, 2);
-  const match  = voices.find(v => v.lang.startsWith(pre));
-  if (match) utt.voice = match;
-  const ind = document.getElementById('speech-indicator');
-  ind.classList.add('visible');
-  utt.onend = utt.onerror = () => { ind.classList.remove('visible'); onEnd?.(); };
-  speechSynthesis.speak(utt);
-}
+function speak(text, lang, onEnd) { SpeechManager.speak(text, lang, onEnd); }
+function speakQueue(items, idx = 0, pauseMs = CONFIG.SPEECH_PAUSE_MS) { SpeechManager.queue(items, idx, pauseMs); }
 
-// items = [{text, lang}], pauseMs between items
-function speakQueue(items, idx = 0, pauseMs = 700) {
-  if (idx >= items.length) return;
-  speak(items[idx].text, items[idx].lang, () => {
-    if (idx + 1 < items.length) setTimeout(() => speakQueue(items, idx + 1, pauseMs), pauseMs);
-  });
-}
-
-// Play intro announcement in both languages
 function playIntro(deText, uaText) {
-  speakQueue([
-    { text: deText, lang: 'de-DE' },
-    { text: uaText, lang: 'uk-UA' }
-  ], 0, 700);
+  SpeechManager.queue([{ text: deText, lang: 'de-DE' }, { text: uaText, lang: 'uk-UA' }], 0, CONFIG.SPEECH_PAUSE_MS);
+}
+
+// ═══════════════════════════════════════════════════════
+// DARK MODE  /  MUTE
+// ═══════════════════════════════════════════════════════
+function toggleDark() {
+  darkMode = !darkMode;
+  document.documentElement[darkMode ? 'setAttribute' : 'removeAttribute']('data-dark', '');
+  document.getElementById('dark-btn').textContent = darkMode ? '☀️' : '🌙';
+  try { localStorage.setItem('trikota_dark', darkMode ? '1' : '0'); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+// START SCREEN UPDATES
+// ═══════════════════════════════════════════════════════
+function updateStartBanner() {
+  const n = ProgressManager.data.todayCount;
+  const banner = document.getElementById('today-banner');
+  banner.style.display = n > 0 ? 'block' : 'none';
+  if (n > 0) banner.textContent = `heute gelernt: ${n} wörter 🌟`;
+  const stickers = Math.min(ProgressManager.data.stickers, CONFIG.STICKER_EMOJIS.length);
+  document.getElementById('sticker-row').textContent = CONFIG.STICKER_EMOJIS.slice(0, stickers).join('');
+}
+
+function showMilestoneBanner() {
+  AudioManager.playMilestone();
+  celebrate();
+  const b = document.getElementById('milestone-banner');
+  b.textContent = `🎉 super! ${ProgressManager.data.stars} wörter! 🎊`;
+  b.style.display = 'block';
+  setTimeout(() => { b.style.display = 'none'; }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════
+// PARENT STATS
+// ═══════════════════════════════════════════════════════
+function catKeksTap() {
+  catTalk('кекс', 'uk-UA');
+  parentTapCount++;
+  clearTimeout(parentTapTimer);
+  parentTapTimer = setTimeout(() => { parentTapCount = 0; }, 2000);
+  if (parentTapCount >= CONFIG.PARENT_TAPS) { parentTapCount = 0; showParentStats(); }
+}
+
+function showParentStats() {
+  const d = ProgressManager.data;
+  const favId = ProgressManager.getFavoriteCategory();
+  const fav = favId ? VOCAB_CATS.find(c => c.id === favId) : null;
+  const vocabTotal   = VOCAB_CATS.reduce((s,c) => s + c.words.length, 0);
+  const vocabLearned = Object.values(d.vocab).flat().length;
+  const mins = d.playMinutes;
+  document.getElementById('parent-stats-content').innerHTML =
+    `<div class="stat-row">⏱️ Spielzeit: <b>${mins} min</b></div>
+     <div class="stat-row">⭐ Gesamtsterne: <b>${d.stars}</b></div>
+     <div class="stat-row">📅 Heute: <b>${d.todayCount} Wörter</b></div>
+     <div class="stat-row">❤️ Lieblingsthema: <b>${fav ? fav.emoji+' '+fav.de : '–'}</b></div>
+     <div class="stat-row" style="border-top:2px solid rgba(128,128,128,.2);margin-top:6px;padding-top:12px">
+       🔢 Zahlen: <b>${d.numbers.length}/10</b> &nbsp;
+       🇩🇪 Buchst.: <b>${d.letters_de.length}/${ALPHA_DE.length}</b> &nbsp;
+       🇺🇦 Buchst.: <b>${d.letters_ua.length}/${ALPHA_UA.length}</b>
+     </div>
+     <div class="stat-row">📚 Wortschatz: <b>${vocabLearned}/${vocabTotal}</b></div>`;
+  const ov = document.getElementById('parent-overlay');
+  ov.style.display = 'flex';
+}
+
+function closeParentStats() {
+  document.getElementById('parent-overlay').style.display = 'none';
 }
 
 // ═══════════════════════════════════════════════════════
@@ -931,11 +1353,12 @@ function startNumbers() {
 
 function setNumLang(mode) {
   numLang = mode;
-  ['de','both','ua'].forEach(m => document.getElementById('nlb-'+m).classList.toggle('active', m === mode));
+  ['de','both','ua-de','ua'].forEach(m => document.getElementById('nlb-'+m).classList.toggle('active', m === mode));
   applyNumLang();
 }
 
 function applyNumLang() {
+  // Show both rows for 'both' and 'ua-de'; dim the inactive one for single-language modes
   document.getElementById('num-de-line').classList.toggle('dim', numLang === 'ua');
   document.getElementById('num-ua-line').classList.toggle('dim', numLang === 'de');
 }
@@ -947,8 +1370,41 @@ function updateNumberCard(animate = true) {
   document.getElementById('num-de').textContent     = n.de;
   document.getElementById('num-ua').textContent     = n.ua;
   document.getElementById('num-ph').textContent     = '(' + n.ph + ')';
+  document.getElementById('num-check').style.display = ProgressManager.isNumberLearned(currentNumber) ? 'block' : 'none';
   if (animate) animateCard('number-card');
   renderProgress('num-progress', NUMBERS.length, currentNumber);
+  initCounting();
+}
+
+// ── Counting dots ──────────────────────────────
+function initCounting() {
+  const n = NUMBERS[currentNumber];
+  const base = [...n.emoji][0];
+  countingProgress = 0;
+  const dots = document.getElementById('counting-dots');
+  dots.innerHTML = '';
+  document.getElementById('counting-label').textContent = '';
+  for (let i = 0; i < n.num; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'count-dot';
+    btn.textContent = base;
+    btn.dataset.i = i;
+    btn.addEventListener('click', () => tapCountDot(btn, i));
+    dots.appendChild(btn);
+  }
+}
+
+function tapCountDot(btn, i) {
+  if (i !== countingProgress) { AudioManager.playTap(); return; }
+  btn.classList.add('lit');
+  countingProgress++;
+  AudioManager.playTap();
+  const word = (numLang === 'ua' || numLang === 'ua-de') ? NUMBERS[i].ua : NUMBERS[i].de;
+  const lang = (numLang === 'ua' || numLang === 'ua-de') ? 'uk-UA' : 'de-DE';
+  SpeechManager.speak(word, lang);
+  if (countingProgress === NUMBERS[currentNumber].num) {
+    setTimeout(() => { celebrate(); AudioManager.playMatch(); document.getElementById('counting-label').textContent = '🎉 super!'; }, 400);
+  }
 }
 
 function changeNumber(dir) {
@@ -964,24 +1420,24 @@ function speakNumber() {
   celebrate();
 
   const isSame = (numLastIdx === currentNumber);
-  if (!isSame) {
-    numLastIdx  = currentNumber;
-    numTapState = 0;
-  }
+  if (!isSame) { numLastIdx = currentNumber; numTapState = 0; }
 
   const q = [];
   if (numTapState === 0) {
-    // First tap: speak word only (no digit prefix)
-    if (numLang === 'de'   || numLang === 'both') q.push({ text: n.de,      lang: 'de-DE' });
-    if (numLang === 'ua'   || numLang === 'both') q.push({ text: n.ua,      lang: 'uk-UA' });
+    if (numLang === 'de'    || numLang === 'both') { q.push({ text: n.de, lang: 'de-DE' }); }
+    if (numLang === 'ua'    || numLang === 'both') { q.push({ text: n.ua, lang: 'uk-UA' }); }
+    if (numLang === 'ua-de') { q.push({ text: n.ua, lang: 'uk-UA' }); q.push({ text: n.de, lang: 'de-DE' }); }
+    const isNew = ProgressManager.markNumber(currentNumber);
+    if (isNew) { AudioManager.playSuccess(); document.getElementById('num-check').style.display = 'block'; }
+    else AudioManager.playTap();
     numTapState = 1;
   } else if (numTapState === 1) {
-    // Second tap: sentence
-    if (numLang === 'de'   || numLang === 'both') q.push({ text: n.sentDE,  lang: 'de-DE' });
-    if (numLang === 'ua'   || numLang === 'both') q.push({ text: n.sentUA,  lang: 'uk-UA' });
+    if (numLang === 'de'    || numLang === 'both') { q.push({ text: n.sentDE, lang: 'de-DE' }); }
+    if (numLang === 'ua'    || numLang === 'both') { q.push({ text: n.sentUA, lang: 'uk-UA' }); }
+    if (numLang === 'ua-de') { q.push({ text: n.sentUA, lang: 'uk-UA' }); q.push({ text: n.sentDE, lang: 'de-DE' }); }
     numTapState = 0;
   }
-  speakQueue(q, 0, 700);
+  speakQueue(q, 0, CONFIG.SPEECH_PAUSE_MS);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1000,7 +1456,7 @@ function startABC() {
 
 function setAbcLang(mode) {
   abcLang = mode;
-  ['de','both','ua'].forEach(m => document.getElementById('alb-'+m).classList.toggle('active', m === mode));
+  ['de','both','ua-de','ua'].forEach(m => document.getElementById('alb-'+m).classList.toggle('active', m === mode));
   abcLastKey  = '';
   abcTapState = 0;
   currentLetter = 0;
@@ -1009,34 +1465,23 @@ function setAbcLang(mode) {
   updateLetterCard(false);
 }
 
-function getAlpha()      { return abcLang === 'ua' ? ALPHA_UA : ALPHA_DE; }
-function alphaPrimary()  { return abcLang === 'ua' ? 'uk-UA'  : 'de-DE';  }
-function alphaSecondary(){ return abcLang === 'ua' ? 'de-DE'  : 'uk-UA';  }
+function getAlpha()      { return (abcLang === 'ua' || abcLang === 'ua-de') ? ALPHA_UA : ALPHA_DE; }
+function alphaPrimary()  { return (abcLang === 'ua' || abcLang === 'ua-de') ? 'uk-UA'  : 'de-DE';  }
+function alphaSecondary(){ return (abcLang === 'ua' || abcLang === 'ua-de') ? 'de-DE'  : 'uk-UA';  }
 
 function applyAbcLang() {
-  const isUA   = abcLang === 'ua';
+  const isUAPrimary = abcLang === 'ua' || abcLang === 'ua-de';
   const sym = document.getElementById('letter-symbol');
-  sym.className = 'big-symbol ' + (isUA ? 'letter-color-ua' : 'letter-color-de');
+  sym.className = 'big-symbol ' + (isUAPrimary ? 'letter-color-ua' : 'letter-color-de');
 
   const deRow = document.getElementById('letter-de-row');
   const uaRow = document.getElementById('letter-ua-row');
 
-  // Always show BOTH rows; dim inactive one
+  // Always show BOTH rows; dim the inactive-language row in single-lang modes
   deRow.style.display = '';
   uaRow.style.display = '';
-
-  if (isUA) {
-    // UA mode: UA row is primary (active), DE row is secondary (dimmed)
-    uaRow.classList.remove('dim');
-    deRow.classList.add('dim');
-  } else if (abcLang === 'both') {
-    deRow.classList.remove('dim');
-    uaRow.classList.remove('dim');
-  } else {
-    // DE only
-    deRow.classList.remove('dim');
-    uaRow.classList.add('dim');
-  }
+  deRow.classList.toggle('dim', abcLang === 'ua');
+  uaRow.classList.toggle('dim', abcLang === 'de');
 }
 
 function buildLetterGrid() {
@@ -1062,7 +1507,7 @@ function updateLetterCard(animate = true) {
   document.getElementById('letter-symbol').textContent = l.letter;
   document.getElementById('letter-emoji').textContent  = l.emoji;
 
-  const isUA = abcLang === 'ua';
+  const isUA = abcLang === 'ua' || abcLang === 'ua-de';
   if (isUA) {
     // UA alphabet: UA word primary, DE word secondary
     document.getElementById('letter-word-ua').textContent = l.word;
@@ -1101,35 +1546,23 @@ function speakLetter() {
   celebrate();
 
   const isSame = (abcLastKey === key);
-  if (!isSame) {
-    abcLastKey  = key;
-    abcTapState = 0;
-  }
+  if (!isSame) { abcLastKey = key; abcTapState = 0; }
 
   const q = [];
   if (abcTapState === 0) {
-    // Word tap
-    if (abcLang === 'ua') {
-      q.push({ text: l.letter + '. ' + l.word, lang: pri });
-      if (l.wordAlt) q.push({ text: l.wordAlt, lang: sec });
-    } else if (abcLang === 'both') {
-      q.push({ text: l.letter + '. ' + l.word, lang: pri });
-      if (l.wordAlt) q.push({ text: l.wordAlt, lang: sec });
-    } else {
-      q.push({ text: l.letter + '. ' + l.word, lang: pri });
-    }
+    q.push({ text: l.letter + '. ' + l.word, lang: pri });
+    if (abcLang !== 'de' && abcLang !== 'ua' && l.wordAlt) q.push({ text: l.wordAlt, lang: sec });
+    const isNew = ProgressManager.markLetter(currentLetter, abcLang);
+    if (isNew) AudioManager.playSuccess(); else AudioManager.playTap();
     abcTapState = 1;
   } else {
-    // Sentence tap
-    if (abcLang === 'de')   q.push({ text: l.sentDE, lang: 'de-DE' });
-    if (abcLang === 'ua')   q.push({ text: l.sentUA, lang: 'uk-UA' });
-    if (abcLang === 'both') {
-      q.push({ text: l.sentDE, lang: 'de-DE' });
-      q.push({ text: l.sentUA, lang: 'uk-UA' });
-    }
+    if (abcLang === 'de')    { q.push({ text: l.sentDE, lang: 'de-DE' }); }
+    if (abcLang === 'ua')    { q.push({ text: l.sentUA, lang: 'uk-UA' }); }
+    if (abcLang === 'both')  { q.push({ text: l.sentDE, lang: 'de-DE' }); q.push({ text: l.sentUA, lang: 'uk-UA' }); }
+    if (abcLang === 'ua-de') { q.push({ text: l.sentUA, lang: 'uk-UA' }); q.push({ text: l.sentDE, lang: 'de-DE' }); }
     abcTapState = 0;
   }
-  speakQueue(q, 0, 700);
+  speakQueue(q, 0, CONFIG.SPEECH_PAUSE_MS);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1143,28 +1576,40 @@ function startMemory() {
 
 function setMemLang(mode) {
   memLang = mode;
-  ['de','both','ua'].forEach(m => document.getElementById('mlb-'+m).classList.toggle('active', m === mode));
+  ['de','both','ua-de','ua'].forEach(m => document.getElementById('mlb-'+m).classList.toggle('active', m === mode));
+  restartMemory();
+}
+
+function setMemDifficulty(d) {
+  memDifficulty = d;
+  ['easy','medium','hard'].forEach(x => document.getElementById('mdb-'+x).classList.toggle('active', x === d));
   restartMemory();
 }
 
 function memCardLabel(card) {
-  if (memLang === 'de')   return card.labelDE;
-  if (memLang === 'ua')   return card.labelUA + ' <span class="ph">(' + card.ph + ')</span>';
+  if (memLang === 'de')    return card.labelDE;
+  if (memLang === 'ua')    return card.labelUA + ' <span class="ph">(' + card.ph + ')</span>';
+  if (memLang === 'ua-de') return card.labelUA + ' <span class="ph">(' + card.ph + ')</span><br>' + card.labelDE;
   return card.labelDE + '<br>' + card.labelUA + ' <span class="ph">(' + card.ph + ')</span>';
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 function restartMemory() {
   closeWin();
   memMatches = 0; memFlipped = []; memLocked = false;
-  document.getElementById('mem-score').textContent = '0';
-
-  const pairs = [...MEMORY_POOL, ...MEMORY_POOL].map((p, i) => ({ ...p, idx: i, flipped: false, matched: false }));
-  for (let i = pairs.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
-  }
+  const pairCount = memDifficulty === 'easy' ? 4 : memDifficulty === 'hard' ? 12 : 8;
+  document.getElementById('mem-score').textContent = '0 / ' + pairCount;
+  const pool = MEMORY_POOL.slice(0, pairCount);
+  const pairs = shuffle([...pool, ...pool]).map((p, i) => ({ ...p, idx: i, flipped: false, matched: false }));
   memCards = pairs;
-
   document.getElementById('mem-grid').innerHTML = pairs.map((c, i) => `
     <div class="mem-card" id="mc-${i}" onclick="flipCard(${i})">
       <div class="mem-card-inner">
@@ -1186,12 +1631,15 @@ function flipCard(i) {
   document.getElementById('mc-' + i).classList.add('flipped');
 
   const q = [];
-  if (memLang === 'de'   || memLang === 'both') q.push({ text: c.labelDE, lang: 'de-DE' });
-  if (memLang === 'ua'   || memLang === 'both') q.push({ text: c.labelUA, lang: 'uk-UA' });
+  if (memLang === 'de'    || memLang === 'both') q.push({ text: c.labelDE, lang: 'de-DE' });
+  if (memLang === 'ua'    || memLang === 'both') q.push({ text: c.labelUA, lang: 'uk-UA' });
+  if (memLang === 'ua-de') { q.push({ text: c.labelUA, lang: 'uk-UA' }); q.push({ text: c.labelDE, lang: 'de-DE' }); }
   speakQueue(q, 0, 700);
 
+  AudioManager.playTap();
   memFlipped.push(i);
 
+  const pairCount = memDifficulty === 'easy' ? 4 : memDifficulty === 'hard' ? 12 : 8;
   if (memFlipped.length === 2) {
     memLocked = true;
     const [a, b] = memFlipped;
@@ -1201,10 +1649,10 @@ function flipCard(i) {
         document.getElementById('mc-' + a).classList.add('matched');
         document.getElementById('mc-' + b).classList.add('matched');
         memMatches++;
-        document.getElementById('mem-score').textContent = memMatches;
+        document.getElementById('mem-score').textContent = memMatches + ' / ' + pairCount;
         memFlipped = []; memLocked = false;
-        celebrate();
-        if (memMatches === MEMORY_POOL.length)
+        AudioManager.playMatch(); celebrate();
+        if (memMatches === pairCount)
           setTimeout(() => document.getElementById('win-overlay').classList.add('active'), 700);
       }, 500);
     } else {
@@ -1237,7 +1685,7 @@ function startVocab() {
 
 function setVocabLang(mode, silent) {
   vocabLang = mode;
-  ['de','both','ua'].forEach(m => document.getElementById('vlb-'+m).classList.toggle('active', m === mode));
+  ['de','both','ua-de','ua'].forEach(m => document.getElementById('vlb-'+m).classList.toggle('active', m === mode));
   // Re-render current view with new language
   if (!silent) {
     if (vocabCatIdx === -1) showVocabCats();
@@ -1276,33 +1724,36 @@ function showVocabCats() {
 
 function showVocabWords(catIdx) {
   vocabCatIdx   = catIdx;
-  vocabLastKey  = '';
-  vocabTapState = 0;
+  // preserve tap state if re-rendering for checkmark update
   const cat = VOCAB_CATS[catIdx];
   document.getElementById('vocab-subtitle').textContent = cat.emoji + ' ' + cat.de + ' / ' + cat.ua;
 
   const scroll = document.getElementById('vocab-scroll');
-  const grid = document.createElement('div');
-  grid.className = 'vocab-word-grid';
-  grid.id = 'vocab-word-grid';
-  grid.innerHTML = cat.words.map((w, wi) => buildVocabWordCard(w, catIdx, wi)).join('');
   scroll.innerHTML = '';
+
+  const qWrap = document.createElement('div');
+  qWrap.className = 'quiz-start-wrap';
+  qWrap.innerHTML = `<button class="quiz-start-btn" onclick="startQuiz(${catIdx})">🎯 Quiz starten!</button>`;
+  scroll.appendChild(qWrap);
+
+  const grid = document.createElement('div');
+  grid.className = 'vocab-word-grid'; grid.id = 'vocab-word-grid';
+  grid.innerHTML = cat.words.map((w, wi) => buildVocabWordCard(w, catIdx, wi)).join('');
   scroll.appendChild(grid);
 }
 
 function buildVocabWordCard(w, catIdx, wi) {
-  let deLine = '';
-  let uaLine = '';
+  const learned = ProgressManager.isVocabLearned(catIdx, wi);
+  const emojiLine = `<div class="vocab-word-emoji">${w.emoji}</div>`;
+  const showDE = vocabLang === 'de' || vocabLang === 'both' || vocabLang === 'ua-de';
+  const showUA = vocabLang === 'ua' || vocabLang === 'both' || vocabLang === 'ua-de';
+  const deLine = showDE ? `<div class="vocab-word-de">${w.de}</div>` : '';
+  const uaLine = showUA ? `<div class="vocab-word-ua">${w.ua} <span class="ph">(${w.ph})</span></div>` : '';
+  const body = vocabLang === 'ua-de' ? uaLine + deLine : deLine + uaLine;
+  const badge = learned ? `<div class="learned-badge">✓</div>` : '';
 
-  if (vocabLang === 'de' || vocabLang === 'both') {
-    deLine = `<div class="vocab-word-de">${w.emoji} ${w.de}</div>`;
-  }
-  if (vocabLang === 'ua' || vocabLang === 'both') {
-    uaLine = `<div class="vocab-word-ua">${w.ua} <span class="ph">(${w.ph})</span></div>`;
-  }
-
-  return `<button class="vocab-word-btn" onclick="speakVocabWord(${catIdx},${wi})">
-    ${deLine}${uaLine}
+  return `<button class="vocab-word-btn${learned ? ' learned' : ''}" onclick="speakVocabWord(${catIdx},${wi})">
+    ${badge}${emojiLine}${body}
   </button>`;
 }
 
@@ -1313,24 +1764,89 @@ function speakVocabWord(catIdx, wi) {
   celebrate();
 
   const isSame = (vocabLastKey === key);
-  if (!isSame) {
-    vocabLastKey  = key;
-    vocabTapState = 0;
-  }
+  if (!isSame) { vocabLastKey = key; vocabTapState = 0; }
 
   const q = [];
   if (vocabTapState === 0) {
-    // First tap: word
-    if (vocabLang === 'de'   || vocabLang === 'both') q.push({ text: w.de, lang: 'de-DE' });
-    if (vocabLang === 'ua'   || vocabLang === 'both') q.push({ text: w.ua, lang: 'uk-UA' });
+    if (vocabLang === 'de'    || vocabLang === 'both') { q.push({ text: w.de, lang: 'de-DE' }); }
+    if (vocabLang === 'ua'    || vocabLang === 'both') { q.push({ text: w.ua, lang: 'uk-UA' }); }
+    if (vocabLang === 'ua-de') { q.push({ text: w.ua, lang: 'uk-UA' }); q.push({ text: w.de, lang: 'de-DE' }); }
+    const isNew = ProgressManager.markVocab(catIdx, wi);
+    if (isNew) { AudioManager.playSuccess(); showVocabWords(catIdx); } // refresh checkmarks
+    else AudioManager.playTap();
     vocabTapState = 1;
   } else {
-    // Second tap: sentence
-    if (vocabLang === 'de'   || vocabLang === 'both') q.push({ text: w.sentDE, lang: 'de-DE' });
-    if (vocabLang === 'ua'   || vocabLang === 'both') q.push({ text: w.sentUA, lang: 'uk-UA' });
+    if (vocabLang === 'de'    || vocabLang === 'both') { q.push({ text: w.sentDE, lang: 'de-DE' }); }
+    if (vocabLang === 'ua'    || vocabLang === 'both') { q.push({ text: w.sentUA, lang: 'uk-UA' }); }
+    if (vocabLang === 'ua-de') { q.push({ text: w.sentUA, lang: 'uk-UA' }); q.push({ text: w.sentDE, lang: 'de-DE' }); }
     vocabTapState = 0;
   }
-  speakQueue(q, 0, 700);
+  speakQueue(q, 0, CONFIG.SPEECH_PAUSE_MS);
+}
+
+// ═══════════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════════
+function startQuiz(catIdx) {
+  quizCatIdx = catIdx; quizScore = 0; quizStreak = 0;
+  document.getElementById('quiz-score').textContent = '0';
+  document.getElementById('quiz-streak-display').textContent = '🔥 0';
+  document.getElementById('quiz-cat-title').textContent = VOCAB_CATS[catIdx].emoji + ' ' + VOCAB_CATS[catIdx].de;
+  showScreen('screen-quiz');
+  nextQuizQuestion();
+}
+
+function nextQuizQuestion() {
+  const words = VOCAB_CATS[quizCatIdx].words;
+  quizCorrectWordIdx = Math.floor(Math.random() * words.length);
+  const correct = words[quizCorrectWordIdx];
+  document.getElementById('quiz-emoji').textContent = correct.emoji;
+  document.getElementById('quiz-feedback').textContent = '';
+
+  // Build answer pool: 3 wrong from same category, else other categories
+  const wrongs = shuffle(words.filter((_,i) => i !== quizCorrectWordIdx)).slice(0, 3);
+  if (wrongs.length < 3) {
+    const others = VOCAB_CATS.flatMap((c,ci) => ci !== quizCatIdx ? c.words : []);
+    while (wrongs.length < 3 && others.length) wrongs.push(others.splice(Math.floor(Math.random()*others.length),1)[0]);
+  }
+  const isUA = vocabLang === 'ua' || vocabLang === 'ua-de';
+  const label = w => isUA ? w.ua : w.de;
+  const lang  = isUA ? 'uk-UA' : 'de-DE';
+
+  const options = shuffle([{w:correct,c:true}, ...wrongs.map(w=>({w,c:false}))]);
+  document.getElementById('quiz-grid').innerHTML = options.map(o =>
+    `<button class="quiz-answer-btn" data-correct="${o.c}" onclick="checkQuizAnswer(this)">${label(o.w)}</button>`
+  ).join('');
+
+  SpeechManager.speak(label(correct), lang);
+}
+
+function checkQuizAnswer(btn) {
+  document.querySelectorAll('.quiz-answer-btn').forEach(b => b.disabled = true);
+  const correct = btn.getAttribute('data-correct') === 'true';
+  if (correct) {
+    btn.classList.add('quiz-correct');
+    quizScore++; quizStreak++;
+    document.getElementById('quiz-score').textContent = quizScore;
+    document.getElementById('quiz-streak-display').textContent = '🔥 ' + quizStreak;
+    document.getElementById('quiz-feedback').textContent = '✓ super!';
+    AudioManager.playSuccess(); celebrate();
+    ProgressManager.markVocab(quizCatIdx, quizCorrectWordIdx);
+    setTimeout(nextQuizQuestion, 900);
+  } else {
+    btn.classList.add('quiz-wrong');
+    quizStreak = 0;
+    document.getElementById('quiz-streak-display').textContent = '🔥 0';
+    document.getElementById('quiz-feedback').textContent = '✗ nochmal!';
+    document.querySelector('.quiz-answer-btn[data-correct="true"]').classList.add('quiz-correct');
+    AudioManager.playWrong();
+    setTimeout(nextQuizQuestion, 1500);
+  }
+}
+
+function exitQuiz() {
+  showScreen('screen-vocab');
+  showVocabWords(quizCatIdx);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1409,6 +1925,35 @@ document.addEventListener('touchend', e => {
   if (id === 'screen-numbers') changeNumber(diff > 0 ? 1 : -1);
   if (id === 'screen-abc')     changeLetter(diff > 0 ? 1 : -1);
 }, {passive:true});
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function initApp() {
+  ProgressManager.load();
+
+  // Restore mute
+  try { if (localStorage.getItem('trikota_muted') === '1') AudioManager.toggleMute(); } catch(e) {}
+
+  // Restore dark mode
+  try {
+    if (localStorage.getItem('trikota_dark') === '1') {
+      darkMode = true;
+      document.documentElement.setAttribute('data-dark', '');
+      document.getElementById('dark-btn').textContent = '☀️';
+    }
+  } catch(e) {}
+
+  updateStartBanner();
+
+  // iOS unlock on first touch
+  document.addEventListener('touchstart', function onFirst() {
+    SpeechManager.unlock();
+    document.removeEventListener('touchstart', onFirst);
+  }, { once: true, passive: true });
+}
+
+initApp();
 </script>
 </body>
 </html>
